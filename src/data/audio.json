@@ -1,23 +1,43 @@
 {
   "bgm": {
     "title": {
-      "label": "Tema de Abertura (Sonho em Cascata)",
-      "src": "/assets/audio/bgm/title_theme.wav",
+      "label": "Tema de Abertura (O Sonho em Cascata)",
+      "src": "/assets/audio/bgm/dream_theme.mp3",
+      "baseVolume": 0.72
+    },
+    "dream": {
+      "label": "O Sonho em Cascata (Sonho de Criss)",
+      "src": "/assets/audio/bgm/dream_theme.mp3",
       "baseVolume": 0.75
+    },
+    "html_css": {
+      "label": "Laços de Localhost (Heather Marshall & Criss)",
+      "src": "/assets/audio/bgm/html_css_theme.mp3",
+      "baseVolume": 0.74
     },
     "rural": {
       "label": "Manhã em Localhost (Zona Rural)",
-      "src": "/assets/audio/bgm/rural_breeze.wav",
-      "baseVolume": 0.72
+      "src": "/assets/audio/bgm/html_css_theme.mp3",
+      "baseVolume": 0.74
     },
     "city": {
-      "label": "Pulso Assíncrono de Webópolis",
-      "src": "/assets/audio/bgm/city_night.wav",
-      "baseVolume": 0.72
+      "label": "Pulso de Webópolis (Cidade Grande)",
+      "src": "/assets/audio/bgm/city_theme.mp3",
+      "baseVolume": 0.74
+    },
+    "js_encounter": {
+      "label": "Encontro Assíncrono (Jared Scott)",
+      "src": "/assets/audio/bgm/js_encounter.mp3",
+      "baseVolume": 0.78
+    },
+    "inspiring": {
+      "label": "Compilação Conjunta (Cena Inspiradora)",
+      "src": "/assets/audio/bgm/inspiring_theme.mp3",
+      "baseVolume": 0.76
     },
     "crisis": {
-      "label": "Alerta de Queda de Servidor",
-      "src": "/assets/audio/bgm/crisis_pulse.wav",
+      "label": "Determinação em Alerta",
+      "src": "/assets/audio/bgm/inspiring_theme.mp3",
       "baseVolume": 0.76
     }
   },
@@ -79,12 +99,12 @@
     }
   },
   "sceneBgmDefaults": {
-    "dream": "title",
-    "bedroom": "rural",
-    "rural": "rural",
+    "dream": "dream",
+    "bedroom": "html_css",
+    "rural": "html_css",
     "station": "city",
-    "loft": "city",
-    "loft_alert": "crisis",
+    "loft": "js_encounter",
+    "loft_alert": "inspiring",
     "cafe": "city",
     "city": "city"
   }

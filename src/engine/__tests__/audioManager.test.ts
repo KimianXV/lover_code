@@ -37,7 +37,34 @@ describe("Gerenciador de Áudio e Comandos bgm/sfx (Etapa 9)", () => {
         bgmOverride: null,
         catalog: AUDIO_DATA
       })
-    ).toBe("rural");
+    ).toBe("html_css");
+
+    expect(
+      resolveActiveBgmTrack({
+        screen: "playing",
+        background: "dream",
+        bgmOverride: null,
+        catalog: AUDIO_DATA
+      })
+    ).toBe("dream");
+
+    expect(
+      resolveActiveBgmTrack({
+        screen: "playing",
+        background: "station",
+        bgmOverride: "js_encounter",
+        catalog: AUDIO_DATA
+      })
+    ).toBe("js_encounter");
+
+    expect(
+      resolveActiveBgmTrack({
+        screen: "playing",
+        background: "loft_alert",
+        bgmOverride: null,
+        catalog: AUDIO_DATA
+      })
+    ).toBe("inspiring");
 
     expect(
       resolveActiveBgmTrack({

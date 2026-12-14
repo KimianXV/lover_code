@@ -33,18 +33,18 @@ export default function CreditsModal({ onClose }: CreditsModalProps) {
           <div className="credits-grid">
             <div className="credits-card">
               <span className="credits-badge is-css">.css</span>
-              <strong>CSS</strong>
-              <span>Protagonista sonhadora</span>
+              <strong>Criss</strong>
+              <span>Protagonista sonhadora (CSS)</span>
             </div>
             <div className="credits-card">
               <span className="credits-badge is-html">&lt;html&gt;</span>
-              <strong>HTML</strong>
-              <span>Amigo da zona rural</span>
+              <strong>Heather Marshall</strong>
+              <span>Amigo da zona rural (HTML)</span>
             </div>
             <div className="credits-card">
               <span className="credits-badge is-js">fn()</span>
-              <strong>JavaScript</strong>
-              <span>Veterano da cidade</span>
+              <strong>Jared Scott</strong>
+              <span>Veterano da cidade (JavaScript)</span>
             </div>
           </div>
 

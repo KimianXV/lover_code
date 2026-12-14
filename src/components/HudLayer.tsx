@@ -226,21 +226,21 @@ export default function HudLayer({
               className={characters.left?.id === "html" ? "is-active" : ""}
               onClick={(e) => handleToggleChar(e, "html", "left")}
             >
-              HTML (Esq)
+              Heather (Esq)
             </button>
             <button
               type="button"
               className={characters.center?.id === "css" ? "is-active" : ""}
               onClick={(e) => handleToggleChar(e, "css", "center")}
             >
-              CSS (Centro)
+              Criss (Centro)
             </button>
             <button
               type="button"
               className={characters.right?.id === "js" ? "is-active" : ""}
               onClick={(e) => handleToggleChar(e, "js", "right")}
             >
-              JS (Dir)
+              Jared (Dir)
             </button>
             <button
               type="button"

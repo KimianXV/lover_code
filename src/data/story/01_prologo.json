@@ -4,6 +4,7 @@
   "scenes": {
     "prologo_sonho": [
       { "type": "bg", "bg": "dream" },
+      { "type": "bgm", "track": "dream" },
       {
         "type": "say",
         "text": "PRÓLOGO — O Sonho em Cascata"
@@ -25,7 +26,7 @@
       },
       {
         "type": "say",
-        "text": "CSS (Cascading Style Sheets) — A arquiteta dos sonhos e da estética. Adorável, distraída e irremediavelmente romântica, ela enxerga o mundo através de gradientes, sombras suaves e animações fluidas."
+        "text": "Criss (CSS — Cascading Style Sheets) — A arquiteta dos sonhos e da estética. Adorável, distraída e irremediavelmente romântica, ela enxerga o mundo através de gradientes, sombras suaves e animações fluidas."
       },
       {
         "type": "show",
@@ -63,6 +64,7 @@
     "prologo_despertar": [
       { "type": "hide", "all": true, "anim": "fade" },
       { "type": "bg", "bg": "bedroom" },
+      { "type": "bgm", "track": "html_css" },
       { "type": "sfx", "sfx": "woodKnock" },
       { "type": "sfx", "sfx": "morningBirds" },
       {
@@ -74,7 +76,7 @@
       },
       {
         "type": "say",
-        "text": "CSS abriu os olhos de repente, enroscada nos lençóis. O quarto simples, cheirando a lavanda e terra molhada, finalmente se estabilizou ao seu redor. Antes mesmo que ela pudesse alinhar seus pensamentos ao centro, a porta se escancarou."
+        "text": "Criss abriu os olhos de repente, enroscada nos lençóis. O quarto simples, cheirando a lavanda e terra molhada, finalmente se estabilizou ao seu redor. Antes mesmo que ela pudesse alinhar seus pensamentos ao centro, a porta se escancarou."
       },
       {
         "type": "show",
@@ -85,7 +87,7 @@
       },
       {
         "type": "say",
-        "text": "HTML (HyperText Markup Language) — O garoto do campo que sustenta o mundo nos ombros. Extrovertido, caloroso e dono de um sorriso capaz de iluminar qualquer página em branco."
+        "text": "Heather Marshall (HTML — HyperText Markup Language) — O garoto do campo que sustenta o mundo nos ombros. Extrovertido, caloroso e dono de um sorriso capaz de iluminar qualquer página em branco."
       },
       {
         "type": "say",
@@ -101,7 +103,7 @@
         "type": "say",
         "char": "css",
         "expression": "triste",
-        "text": "(Esfregando os olhos, ainda meio zonza) H-HTML? Eu estava tendo aquele sonho estranho de novo... Tudo estava flutuando sem estrutura nenhuma."
+        "text": "(Esfregando os olhos, ainda meio zonza) H-Heather? Eu estava tendo aquele sonho estranho de novo... Tudo estava flutuando sem estrutura nenhuma."
       },
       {
         "type": "say",
@@ -118,7 +120,7 @@
       },
       {
         "type": "say",
-        "text": "CSS cora levemente, ajeitando a gola da camisa."
+        "text": "Criss cora levemente, ajeitando a gola da camisa."
       },
       {
         "type": "say",
@@ -128,7 +130,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Como CSS reage à notícia da partida para a Cidade Grande?",
+        "prompt": "Como Criss reage à notícia da partida para a Cidade Grande?",
         "options": [
           {
             "text": "Sorrir aliviada por ir ao lado do seu porto seguro",
@@ -158,7 +160,7 @@
                 "type": "say",
                 "char": "css",
                 "expression": "surpreso",
-                "text": "C-Cidade Grande?! Hoje?! Mas minhas animações ainda estão cheias de gambiarras, HTML! E se lá eles usarem padrões super rígidos?!"
+                "text": "C-Cidade Grande?! Hoje?! Mas minhas animações ainda estão cheias de gambiarras, Heather! E se lá eles usarem padrões super rígidos?!"
               },
               {
                 "type": "say",

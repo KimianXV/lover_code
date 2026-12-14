@@ -83,7 +83,7 @@ describe("Interpretador puro da Engine e Sistema de Afeição", () => {
     expect(state.characters.center?.id).toBe("css");
     expect(state.characters.center?.expression).toBe("feliz");
     expect(state.waitingType).toBe("say");
-    expect(state.dialogueLine?.speaker).toBe("CSS");
+    expect(state.dialogueLine?.speaker).toBe("Criss");
     expect(state.dialogueLine?.text).toBe("Olá mundo!");
   });
 
@@ -116,7 +116,7 @@ describe("Interpretador puro da Engine e Sistema de Afeição", () => {
 
     expect(state.currentScene).toBe("final");
     expect(readNestedVar(state.vars, "affection.html")).toBe(3);
-    expect(state.dialogueLine?.speaker).toBe("HTML");
+    expect(state.dialogueLine?.speaker).toBe("Heather Marshall");
     expect(state.dialogueLine?.text).toBe("Pontos HTML: 3");
   });
 

@@ -5,13 +5,14 @@
     "cap2_loft": [
       { "type": "hide", "all": true, "anim": "fade" },
       { "type": "bg", "bg": "loft" },
+      { "type": "bgm", "track": "js_encounter" },
       {
         "type": "say",
         "text": "CAPÍTULO 2 — Conflitos de Especificidade"
       },
       {
         "type": "say",
-        "text": "JavaScript havia resmungado o caminho inteiro, mas, no fim das contas, não teve coragem de deixar dois forasteiros ingênuos perdidos na chuva de dados que começou a cair ao anoitecer. Agora, os três estavam dentro do apartamento dele."
+        "text": "Jared Scott havia resmungado o caminho inteiro, mas, no fim das contas, não teve coragem de deixar dois forasteiros ingênuos perdidos na chuva de dados que começou a cair ao anoitecer. Agora, os três estavam dentro do apartamento dele."
       },
       {
         "type": "show",
@@ -55,7 +56,7 @@
       },
       {
         "type": "say",
-        "text": "Sem pedir permissão, CSS pegou uma manta colorida de sua mala e a jogou sobre o sofá preto de JavaScript, mudando instantaneamente a atmosfera da sala."
+        "text": "Sem pedir permissão, Criss pegou uma manta colorida de sua mala e a jogou sobre o sofá preto de Jared Scott, mudando instantaneamente a atmosfera da sala."
       },
       {
         "type": "say",
@@ -67,7 +68,7 @@
         "type": "say",
         "char": "css",
         "expression": "feliz",
-        "text": "(Sorrindo de forma doce e teimosa, cruzando os braços) Considere isso uma regra !important. Você precisa de um pouco de cor nessa vida, JavaScript."
+        "text": "(Sorrindo de forma doce e teimosa, cruzando os braços) Considere isso uma regra !important. Você precisa de um pouco de cor nessa vida, Jared."
       },
       {
         "type": "show",
@@ -78,19 +79,19 @@
       },
       {
         "type": "say",
-        "text": "JavaScript abriu a boca para retrucar, pronto para disparar uma lógica implacável, mas travou ao ver o sorriso dela. O silêncio na sala durou três segundos eternos. As pontas das orelhas dele ficaram levemente avermelhadas sob o capuz."
+        "text": "Jared Scott abriu a boca para retrucar, pronto para disparar uma lógica implacável, mas travou ao ver o sorriso dela. O silêncio na sala durou três segundos eternos. As pontas das orelhas dele ficaram levemente avermelhadas sob o capuz."
       },
       {
         "type": "say",
         "char": "html",
         "expression": "feliz",
-        "text": "(Percebendo o clima, ele solta uma risada alta e coloca uma mão pesada no ombro de JavaScript) Haha! Acostume-se, parceiro. Quando ela decide dar estilo a alguma coisa, não há força no universo que faça voltar ao padrão."
+        "text": "(Percebendo o clima, ele solta uma risada alta e coloca uma mão pesada no ombro de Jared Scott) Haha! Acostume-se, parceiro. Quando ela decide dar estilo a alguma coisa, não há força no universo que faça voltar ao padrão."
       },
       {
         "type": "say",
         "char": "js",
         "expression": "corado",
-        "text": "(Empurrando a mão de HTML de leve e puxando o capuz mais para frente, tentando recuperar a postura rabugenta) Tanto faz. Só não mexam nos meus cabos principais. E... (ele olha de relance para CSS, a voz suavizando quase imperceptivelmente) ...tem chá quente na cozinha. Vocês parecem congelando."
+        "text": "(Empurrando a mão de Heather Marshall de leve e puxando o capuz mais para frente, tentando recuperar a postura rabugenta) Tanto faz. Só não mexam nos meus cabos principais. E... (ele olha de relance para Criss, a voz suavizando quase imperceptivelmente) ...tem chá quente na cozinha. Vocês parecem congelando."
       },
       {
         "type": "show",
@@ -101,13 +102,14 @@
       },
       {
         "type": "say",
-        "text": "CSS sentiu o coração dar um pequeno salto assíncrono no peito. Entre o abraço quente e constante de HTML e o cuidado silencioso e atrapalhado de JavaScript, a cidade grande começava a parecer menos assustadora."
+        "text": "Criss sentiu o coração dar um pequeno salto assíncrono no peito. Entre o abraço quente e constante de Heather Marshall e o cuidado silencioso e atrapalhado de Jared Scott, a cidade grande começava a parecer menos assustadora."
       },
       { "type": "jump", "target": "cap2_colapso" }
     ],
 
     "cap2_colapso": [
       { "type": "bg", "bg": "loft_alert" },
+      { "type": "bgm", "track": "inspiring" },
       { "type": "sfx", "sfx": "serverRumble" },
       { "type": "sfx", "sfx": "systemAlert" },
       {
@@ -155,10 +157,10 @@
       },
       {
         "type": "choice",
-        "prompt": "Qual posto CSS assume primeiro na contenção da queda do servidor?",
+        "prompt": "Qual posto Criss assume primeiro na contenção da queda do servidor?",
         "options": [
           {
-            "text": "Correr até os monitores de JavaScript para sincronizar a interface de emergência",
+            "text": "Correr até os monitores de Jared Scott para sincronizar a interface de emergência",
             "affection": { "js": 2 },
             "set": { "var": "cap2Parceiro", "value": "js" },
             "then": [
@@ -178,7 +180,7 @@
             "jump": "cap2_encerramento"
           },
           {
-            "text": "Firmar os painéis estruturais ao lado de HTML para manter a rede de pé",
+            "text": "Firmar os painéis estruturais ao lado de Heather Marshall para manter a rede de pé",
             "affection": { "html": 2 },
             "set": { "var": "cap2Parceiro", "value": "html" },
             "then": [
@@ -198,7 +200,7 @@
             "jump": "cap2_encerramento"
           },
           {
-            "text": "Dividir sua folha de estilos em duas frentes para conectar HTML e JavaScript",
+            "text": "Dividir sua folha de estilos em duas frentes para conectar Heather Marshall e Jared Scott",
             "affection": { "html": 1, "js": 1 },
             "set": { "var": "cap2Parceiro", "value": "ambos" },
             "then": [
@@ -206,13 +208,13 @@
                 "type": "say",
                 "char": "css",
                 "expression": "feliz",
-                "text": "HTML segura a base, JavaScript redireciona o tráfego e eu faço a ponte visual entre vocês dois!"
+                "text": "Heather segura a base, Jared redireciona o tráfego e eu faço a ponte visual entre vocês dois!"
               },
               {
                 "type": "say",
                 "char": "js",
                 "expression": "neutro",
-                "text": "(Trocando um olhar rápido de respeito com HTML) ...Nada mal para uma regra `!important`. Vamos nessa!"
+                "text": "(Trocando um olhar rápido de respeito com Heather Marshall) ...Nada mal para uma regra `!important`. Vamos nessa!"
               }
             ],
             "jump": "cap2_encerramento"
@@ -224,7 +226,7 @@
     "cap2_encerramento": [
       {
         "type": "say",
-        "text": "Sob o piscar carmesim dos alarmes do loft, código, marcação e estilo preparavam sua primeira compilação conjunta em tempo real."
+        "text": "Sob o piscar carmesim dos alarmes do loft, Jared Scott, Heather Marshall e Criss preparavam sua primeira compilação conjunta em tempo real."
       },
       {
         "type": "say",

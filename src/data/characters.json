@@ -3,9 +3,9 @@
   "characters": {
     "css": {
       "id": "css",
-      "name": "CSS",
+      "name": "Criss",
       "code": ".css { }",
-      "role": "Arquiteta dos sonhos",
+      "role": "Arquiteta dos sonhos (CSS)",
       "color": "#ff6fa5",
       "gradient": "linear-gradient(180deg, #ff6fa5 0%, #3b82f6 100%)",
       "expressions": {
@@ -19,9 +19,9 @@
     },
     "html": {
       "id": "html",
-      "name": "HTML",
+      "name": "Heather Marshall",
       "code": "<html>",
-      "role": "Porto seguro de Localhost",
+      "role": "Porto seguro de Localhost (HTML)",
       "color": "#ff7b54",
       "gradient": "linear-gradient(180deg, #ff926b 0%, #e34f26 100%)",
       "expressions": {
@@ -35,9 +35,9 @@
     },
     "js": {
       "id": "js",
-      "name": "JavaScript",
+      "name": "Jared Scott",
       "code": "fn()",
-      "role": "Veterano da cidade",
+      "role": "Veterano da cidade (JavaScript)",
       "color": "#eab308",
       "gradient": "linear-gradient(180deg, #eab308 0%, #854d0e 100%)",
       "expressions": {

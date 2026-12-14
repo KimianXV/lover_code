@@ -5,6 +5,7 @@
     "cap1_chegada": [
       { "type": "hide", "all": true, "anim": "fade" },
       { "type": "bg", "bg": "station" },
+      { "type": "bgm", "track": "city" },
       {
         "type": "say",
         "text": "CAPÍTULO 1 — Deploy na Metrópole"
@@ -31,7 +32,7 @@
         "type": "say",
         "char": "css",
         "expression": "surpreso",
-        "text": "(Agarrada à barra da camisa de HTML, os olhos arregalados) É... é enorme! Olha o tamanho daquelas margens, HTML! E por que todo mundo anda tão rápido? Estou ficando tonta..."
+        "text": "(Agarrada à barra da camisa de Heather Marshall, os olhos arregalados) É... é enorme! Olha o tamanho daquelas margens, Heather! E por que todo mundo anda tão rápido? Estou ficando tonta..."
       },
       {
         "type": "say",
@@ -41,7 +42,7 @@
       },
       {
         "type": "say",
-        "text": "Mas o fluxo da cidade era traiçoeiro. Uma onda repentina de requisições passou correndo pela calçada. CSS tentou desviar, tropeçou nos próprios cadarços desamarrados e, num reflexo desesperado para se equilibrar, acabou derrubando o copo de café expresso duplo de um rapaz encostado em um poste."
+        "text": "Mas o fluxo da cidade era traiçoeiro. Uma onda repentina de requisições passou correndo pela calçada. Criss tentou desviar, tropeçou nos próprios cadarços desamarrados e, num reflexo desesperado para se equilibrar, acabou derrubando o copo de café expresso duplo de um rapaz encostado em um poste."
       },
       { "type": "sfx", "sfx": "cupDrop" },
       { "type": "sfx", "sfx": "systemAlert" },
@@ -49,6 +50,7 @@
         "type": "say",
         "text": "O líquido escuro espirrou diretamente no moletom preto do estranho. O tempo na praça pareceu congelar por um milissegundo."
       },
+      { "type": "bgm", "track": "js_encounter" },
       {
         "type": "show",
         "char": "js",
@@ -58,7 +60,7 @@
       },
       {
         "type": "say",
-        "text": "JavaScript — O garoto da cidade grande que faz tudo acontecer. Rabugento, introvertido e vestido inteiramente em tons escuros sob um moletom com capuz, ele carrega olheiras de quem passa madrugadas inteiras rodando em segundo plano."
+        "text": "Jared Scott (JavaScript) — O garoto da cidade grande que faz tudo acontecer. Rabugento, introvertido e vestido inteiramente em tons escuros sob um moletom com capuz, ele carrega olheiras de quem passa madrugadas inteiras rodando em segundo plano."
       },
       {
         "type": "say",
@@ -68,7 +70,7 @@
         "type": "say",
         "char": "js",
         "expression": "bravo",
-        "text": "(Olhando lentamente para a mancha de café no próprio peito, depois erguendo olhos afiados e cansados para CSS) Sério mesmo? Uma exceção não tratada bem no meio do meu intervalo?"
+        "text": "(Olhando lentamente para a mancha de café no próprio peito, depois erguendo olhos afiados e cansados para Criss) Sério mesmo? Uma exceção não tratada bem no meio do meu intervalo?"
       },
       {
         "type": "say",
@@ -78,7 +80,7 @@
       },
       {
         "type": "say",
-        "text": "Ela tentou limpar a blusa dele com as mãos trêmulas, mas acabou apenas espalhando a mancha e quase perdendo o equilíbrio de novo. Antes que ela caísse no asfalto, a mão de JavaScript disparou com reflexos absurdos, segurando o pulso dela com firmeza para estabilizá-la."
+        "text": "Ela tentou limpar a blusa dele com as mãos trêmulas, mas acabou apenas espalhando a mancha e quase perdendo o equilíbrio de novo. Antes que ela caísse no asfalto, a mão de Jared Scott disparou com reflexos absurdos, segurando o pulso dela com firmeza para estabilizá-la."
       },
       {
         "type": "say",
@@ -94,7 +96,7 @@
       },
       {
         "type": "say",
-        "text": "JavaScript soltou o pulso de CSS devagar, enfiando as mãos nos bolsos do moletom. Ele olhou de HTML — todo solar, rústico e transparente — para CSS, que ainda o encarava com olhos grandes, assustados e brilhantes. Um suspiro pesado escapou dos lábios dele."
+        "text": "Jared Scott soltou o pulso de Criss devagar, enfiando as mãos nos bolsos do moletom. Ele olhou de Heather Marshall — todo solar, rústico e transparente — para Criss, que ainda o encarava com olhos grandes, assustados e brilhantes. Um suspiro pesado escapou dos lábios dele."
       },
       {
         "type": "say",
@@ -104,7 +106,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Como CSS deve responder?",
+        "prompt": "Como Criss deve responder?",
         "options": [
           {
             "text": "\"Você parece saber exatamente como tudo funciona aqui... Poderia nos ajudar?\"",
@@ -127,13 +129,13 @@
                 "type": "say",
                 "char": "html",
                 "expression": "neutro",
-                "text": "(Observando o rapaz de capuz com um meio sorriso atento) Parece que arranjamos um guia local, CSS."
+                "text": "(Observando o rapaz de capuz com um meio sorriso atento) Parece que arranjamos um guia local, Criss."
               }
             ],
             "jump": "cap1_encerramento"
           },
           {
-            "text": "\"Obrigada por me segurar! Mas o HTML já está cuidando de mim.\"",
+            "text": "\"Obrigada por me segurar! Mas o Heather já está cuidando de mim.\"",
             "affection": { "html": 2 },
             "set": { "var": "cap1Escolha", "value": "html" },
             "then": [
@@ -141,7 +143,7 @@
                 "type": "say",
                 "char": "css",
                 "expression": "feliz",
-                "text": "Obrigada por me segurar! Mas o HTML já está cuidando de mim."
+                "text": "Obrigada por me segurar! Mas o Heather já está cuidando de mim."
               },
               {
                 "type": "say",
@@ -165,7 +167,7 @@
     "cap1_encerramento": [
       {
         "type": "say",
-        "text": "Entre letreiros piscando em neon e uma mancha de café expresso recém-inaugurada, os caminhos de estrutura, estilo e comportamento acabavam de se cruzar em Webópolis."
+        "text": "Entre letreiros piscando em neon e uma mancha de café expresso recém-inaugurada, os caminhos de Heather Marshall, Criss e Jared Scott — estrutura, estilo e comportamento — acabavam de se cruzar em Webópolis."
       },
       { "type": "jump", "target": "cap2_loft" }
     ]
