@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RESERVED_INLINE_TAGS, validateRichTextSyntax } from "../engine/richText";
 
 // ============================================================================
 // Primitivos e Catálogos (characters.json, backgrounds.json, audio.json, cutscenes.json)
@@ -775,12 +776,20 @@ export function validateGameData(params: {
     let match: RegExpExecArray | null;
     while ((match = regex.exec(text)) !== null) {
       const varName = match[1];
+      if (RESERVED_INLINE_TAGS.has(varName.toLowerCase())) {
+        continue;
+      }
       readVars.add(varName);
       if (!knownVars.has(varName)) {
         warnings.push(
           `${location}: interpolação "{${varName}}" nunca foi declarada em initialVars ou 'set'.`
         );
       }
+    }
+
+    const richIssues = validateRichTextSyntax(text);
+    for (const issue of richIssues) {
+      errors.push(`${location}: ${issue}`);
     }
   };
 

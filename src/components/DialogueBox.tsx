@@ -2,11 +2,14 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useState,
   type CSSProperties,
+  type ReactNode,
   type Ref
 } from "react";
 import type { ActiveDialogueLine } from "@/engine/interpreter";
+import { parseRichText, type RichCharToken } from "@/engine/richText";
 import { computeAutoAdvanceDelayMs } from "@/engine/saveSystem";
 
 export interface DialogueBoxHandle {
@@ -21,6 +24,7 @@ interface DialogueBoxProps {
   skipMode: boolean;
   isCurrentLineRead: boolean;
   isPausedOrBlocked: boolean;
+  onVoiceBlip?: (charKey: string) => void;
   onAdvance: () => void;
   onToggleAuto: () => void;
   onToggleSkip: () => void;
@@ -31,6 +35,94 @@ interface DialogueBoxProps {
   ref?: Ref<DialogueBoxHandle>;
 }
 
+function renderRichTokens(tokens: RichCharToken[], count: number): ReactNode {
+  const visible = tokens.slice(0, count);
+  if (visible.length === 0) return null;
+
+  const nodes: ReactNode[] = [];
+  let idx = 0;
+
+  while (idx < visible.length) {
+    const tok = visible[idx];
+
+    // Trecho simples sem animação por letra (apenas texto plano ou cor)
+    if (!tok.shake && !tok.wave) {
+      let plainRun = tok.char;
+      const runColor = tok.color;
+      let next = idx + 1;
+      while (
+        next < visible.length &&
+        !visible[next].shake &&
+        !visible[next].wave &&
+        visible[next].color === runColor
+      ) {
+        plainRun += visible[next].char;
+        next += 1;
+      }
+
+      if (runColor) {
+        nodes.push(
+          <span key={`p-${idx}`} style={{ color: runColor }}>
+            {plainRun}
+          </span>
+        );
+      } else {
+        nodes.push(plainRun);
+      }
+      idx = next;
+      continue;
+    }
+
+    // Espaço em branco entre palavras animadas permanece quebrável normalmente
+    if (/\s/.test(tok.char)) {
+      nodes.push(tok.char);
+      idx += 1;
+      continue;
+    }
+
+    // Agrupa caracteres não-espaço em uma palavra indivisível (.rt-word) para não quebrar no meio
+    const wordChars: Array<{ token: RichCharToken; globalIdx: number }> = [];
+    let next = idx;
+    while (
+      next < visible.length &&
+      (visible[next].shake || visible[next].wave) &&
+      !/\s/.test(visible[next].char)
+    ) {
+      wordChars.push({ token: visible[next], globalIdx: next });
+      next += 1;
+    }
+
+    nodes.push(
+      <span key={`w-${idx}`} className="rt-word">
+        {wordChars.map(({ token, globalIdx }) => {
+          const cls = [
+            "rt-char",
+            token.shake ? "is-shake" : "",
+            token.wave ? "is-wave" : ""
+          ]
+            .filter(Boolean)
+            .join(" ");
+
+          const charStyle = {
+            "--rt-i": globalIdx,
+            ...(token.color ? { color: token.color } : {})
+          } as CSSProperties;
+
+          return (
+            <span key={globalIdx} className={cls} style={charStyle}>
+              {token.char}
+            </span>
+          );
+        })}
+      </span>
+    );
+
+    idx = next;
+  }
+
+  return nodes;
+}
+
 export default function DialogueBox({
   line,
   typingSpeedMs = 28,
@@ -38,6 +130,7 @@ export default function DialogueBox({
   skipMode,
   isCurrentLineRead,
   isPausedOrBlocked,
+  onVoiceBlip,
   onAdvance,
   onToggleAuto,
   onToggleSkip,
@@ -48,31 +141,57 @@ export default function DialogueBox({
   ref
 }: DialogueBoxProps) {
   const fullText = line?.text || "";
+  const parsed = useMemo(() => parseRichText(fullText), [fullText]);
+  const totalChars = parsed.tokens.length;
+
   const [displayedCount, setDisplayedCount] = useState(0);
 
-  // Efeito de digitação letra por letra (ou imediato se estiver pulando texto já lido)
+  // Reinicia contador ao entrar em uma nova fala (ou exibe tudo imediatamente em modo instantâneo/skip)
   useEffect(() => {
+    if (!line || totalChars === 0 || typingSpeedMs <= 0 || (skipMode && isCurrentLineRead)) {
+      setDisplayedCount(totalChars);
+      return;
+    }
     setDisplayedCount(0);
+  }, [line, totalChars, typingSpeedMs, skipMode, isCurrentLineRead]);
 
-    if (!line || fullText.length === 0 || typingSpeedMs <= 0 || (skipMode && isCurrentLineRead)) {
-      setDisplayedCount(fullText.length);
+  // Avança letra por letra respeitando {pause=...}, {speed=...} e disparando blips de voz
+  useEffect(() => {
+    if (
+      !line ||
+      isPausedOrBlocked ||
+      typingSpeedMs <= 0 ||
+      (skipMode && isCurrentLineRead) ||
+      displayedCount >= totalChars
+    ) {
       return undefined;
     }
 
-    const timer = setInterval(() => {
-      setDisplayedCount((prev) => {
-        if (prev + 1 >= fullText.length) {
-          clearInterval(timer);
-          return fullText.length;
-        }
-        return prev + 1;
-      });
-    }, typingSpeedMs);
+    const nextToken = parsed.tokens[displayedCount];
+    const charDelay = Math.max(4, Math.round(typingSpeedMs * nextToken.speedFactor));
+    const totalDelay = nextToken.pauseBeforeMs + charDelay;
 
-    return () => clearInterval(timer);
-  }, [line, fullText, typingSpeedMs, skipMode, isCurrentLineRead]);
+    const timer = setTimeout(() => {
+      setDisplayedCount((prev) => Math.min(totalChars, prev + 1));
+      if (line.charKey && /[\p{L}\p{N}]/u.test(nextToken.char)) {
+        onVoiceBlip?.(line.charKey);
+      }
+    }, totalDelay);
 
-  const isTyping = Boolean(line) && displayedCount < fullText.length;
+    return () => clearTimeout(timer);
+  }, [
+    line,
+    parsed.tokens,
+    displayedCount,
+    totalChars,
+    typingSpeedMs,
+    isPausedOrBlocked,
+    skipMode,
+    isCurrentLineRead,
+    onVoiceBlip
+  ]);
+
+  const isTyping = Boolean(line) && displayedCount < totalChars;
 
   // Modo Pular (Skip): avança rapidamente apenas falas já lidas anteriormente
   useEffect(() => {
@@ -107,11 +226,11 @@ export default function DialogueBox({
   const triggerAdvanceOrComplete = useCallback(() => {
     if (!line) return;
     if (isTyping) {
-      setDisplayedCount(fullText.length);
+      setDisplayedCount(totalChars);
     } else {
       onAdvance();
     }
-  }, [line, isTyping, fullText.length, onAdvance]);
+  }, [line, isTyping, totalChars, onAdvance]);
 
   useImperativeHandle(
     ref,
@@ -127,7 +246,6 @@ export default function DialogueBox({
   }
 
   const hasSpeaker = Boolean(line.speaker && line.speaker.trim());
-  const visibleText = fullText.slice(0, displayedCount);
   const nameStyle = hasSpeaker
     ? ({ "--speaker-color": line.color || "#ff6fa5" } as CSSProperties)
     : undefined;
@@ -214,7 +332,7 @@ export default function DialogueBox({
         </div>
 
         <div id="dialogue-text" className="dialogue-text">
-          {visibleText}
+          {renderRichTokens(parsed.tokens, displayedCount)}
         </div>
 
         <div

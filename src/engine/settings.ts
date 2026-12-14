@@ -4,6 +4,7 @@ export interface GameSettings {
   textSpeed: TextSpeedPreset;
   bgmVolume: number; // 0 a 100
   sfxVolume: number; // 0 a 100
+  voiceVolume: number; // 0 a 100 (Etapa 10.2: blips de voz por personagem)
   fullscreen: boolean;
 }
 
@@ -14,12 +15,14 @@ export const DEFAULT_SETTINGS: GameSettings = {
   textSpeed: "normal",
   bgmVolume: 70,
   sfxVolume: 80,
+  voiceVolume: 65,
   fullscreen: false
 };
 
 const VALID_SPEEDS: readonly TextSpeedPreset[] = ["lento", "normal", "rapido", "instantaneo"];
 
 export function clampVolume(value: unknown, fallback: number): number {
+  if (value === undefined || value === null) return fallback;
   const num = Number(value);
   if (Number.isNaN(num)) return fallback;
   return Math.max(0, Math.min(100, Math.round(num)));
@@ -40,6 +43,7 @@ export function normalizeSettings(raw: unknown): GameSettings {
     textSpeed,
     bgmVolume: clampVolume(obj.bgmVolume, DEFAULT_SETTINGS.bgmVolume),
     sfxVolume: clampVolume(obj.sfxVolume, DEFAULT_SETTINGS.sfxVolume),
+    voiceVolume: clampVolume(obj.voiceVolume, DEFAULT_SETTINGS.voiceVolume),
     fullscreen: Boolean(obj.fullscreen)
   };
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import type { BacklogEntry } from "@/engine/interpreter";
+import { stripRichTextTags } from "@/engine/richText";
 
 interface BacklogModalProps {
   history: BacklogEntry[];
@@ -59,7 +60,7 @@ export default function BacklogModal({ history, onClose }: BacklogModalProps) {
                     </span>
                   )}
                   <p className={`backlog-text ${!hasSpeaker ? "is-narration" : ""}`}>
-                    {item.text}
+                    {stripRichTextTags(item.text)}
                   </p>
                 </div>
               );

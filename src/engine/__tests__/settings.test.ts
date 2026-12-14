@@ -34,6 +34,7 @@ describe("Persistência e normalização de Configurações (Etapa 7)", () => {
       textSpeed: "rapido",
       bgmVolume: 35,
       sfxVolume: 90,
+      voiceVolume: 50,
       fullscreen: true
     };
 
@@ -44,6 +45,7 @@ describe("Persistência e normalização de Configurações (Etapa 7)", () => {
       textSpeed: "invalido",
       bgmVolume: 150,
       sfxVolume: -20,
+      voiceVolume: 140,
       fullscreen: 0
     });
 
@@ -51,6 +53,7 @@ describe("Persistência e normalização de Configurações (Etapa 7)", () => {
       textSpeed: "normal",
       bgmVolume: 100,
       sfxVolume: 0,
+      voiceVolume: 100,
       fullscreen: false
     });
   });

@@ -2391,11 +2391,15 @@ body,
   }
 }
 
-/* Camada de CG em tela cheia */
+/* Camada de CG / Cutscene temporária em tela cheia */
 .cg-layer {
   z-index: 24;
   background: #080b14;
-  animation: cgFadeIn 0.42s ease-out;
+  animation: cgFadeIn 0.42s ease-out forwards;
+}
+
+.cg-layer.is-exiting {
+  animation: cgFadeOut 0.4s ease-in forwards;
 }
 
 .cg-layer-image {
@@ -2403,6 +2407,7 @@ body,
   height: 100%;
   object-fit: cover;
   display: block;
+  animation: cgSubtleDrift 9s ease-out forwards;
 }
 
 .cg-layer-vignette {
@@ -2415,11 +2420,78 @@ body,
 @keyframes cgFadeIn {
   from {
     opacity: 0;
-    transform: scale(1.02);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+  }
+}
+
+@keyframes cgFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes cgSubtleDrift {
+  from {
+    transform: scale(1.01);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+/* Etapa 10.2: Efeitos inline de texto na caixa de diálogo ({shake}, {wave}) */
+.rt-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.rt-char {
+  display: inline-block;
+}
+
+.rt-char.is-shake {
+  animation: rtLetterShake 0.24s linear infinite;
+}
+
+.rt-char.is-wave {
+  animation: rtLetterWave 1.15s ease-in-out infinite;
+  animation-delay: calc(var(--rt-i, 0) * -65ms);
+}
+
+.rt-char.is-shake.is-wave {
+  animation:
+    rtLetterShake 0.24s linear infinite,
+    rtLetterWave 1.15s ease-in-out infinite;
+}
+
+@keyframes rtLetterShake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-1px, 1px);
+  }
+  50% {
+    transform: translate(1px, -1px);
+  }
+  75% {
+    transform: translate(-1px, -0.5px);
+  }
+}
+
+@keyframes rtLetterWave {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3.5px);
   }
 }
 

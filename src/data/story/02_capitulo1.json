@@ -7,19 +7,23 @@
       { "type": "overlay", "action": "clear" },
       { "type": "filter", "preset": "none" },
       { "type": "camera", "reset": true },
-      { "type": "bg", "bg": "city" },
+      { "type": "bg", "bg": "station" },
       { "type": "bgm", "track": "city" },
       {
         "type": "titleCard",
         "title": "Capítulo 1",
         "subtitle": "Deploy na Metrópole",
-        "duration": 2300
+        "duration": 2200
       },
-      { "type": "cutscene", "id": "chegada_cidade" },
+      { "type": "cg", "id": "chegada_webopolis" },
       { "type": "overlay", "id": "neonFlicker", "action": "start" },
       {
         "type": "say",
-        "text": "A transição da pacata vida rural de Localhost para o servidor principal parecia um choque térmico. O ar da metrópole zumbia com dados trafegando a mil por segundo. Multidões de componentes passavam apressados, empurrando uns aos outros em avenidas de múltiplas colunas."
+        "text": "A transição da pacata vida rural de Localhost para o servidor principal parecia um choque térmico. Lado a lado, Heather Marshall e Criss encararam os arranha-céus de vidro de Webópolis."
+      },
+      {
+        "type": "say",
+        "text": "O ar da metrópole zumbia com dados trafegando a mil por segundo. Multidões de componentes passavam apressados, empurrando uns aos outros em avenidas de múltiplas colunas."
       },
       {
         "type": "show",
@@ -47,15 +51,22 @@
         "expression": "feliz",
         "text": "(Colocando um braço protetor ao redor dos ombros dela, mantendo o passo firme) Fica perto de mim. Enquanto estivermos juntos, a nossa estrutura não quebra. Vamos só atravessar essa praça e procurar o endereço do nosso novo estúdio."
       },
+      { "type": "hide", "all": true, "anim": "fade" },
+      { "type": "cg", "id": "esbarrao_jared" },
+      { "type": "sfx", "sfx": "cupDrop" },
+      { "type": "fx", "effect": "shake", "intensity": "strong", "duration": 580 },
       {
         "type": "say",
-        "text": "Mas o fluxo da cidade era traiçoeiro. Uma onda repentina de requisições passou correndo pela calçada. Criss tentou desviar, tropeçou nos próprios cadarços desamarrados e, num reflexo desesperado para se equilibrar—"
+        "text": "Mas o fluxo da cidade era traiçoeiro. Uma onda repentina de requisições passou correndo pela calçada; Criss tropeçou nos próprios cadarços desamarrados e esbarrou direto em um rapaz de moletom preto!"
       },
-      { "type": "cutscene", "id": "encontro_javascript" },
-      { "type": "bg", "bg": "station" },
+      { "type": "sfx", "sfx": "systemAlert" },
+      { "type": "fx", "effect": "flash", "duration": 420 },
       { "type": "bgm", "track": "js_encounter" },
       { "type": "filter", "preset": "freeze", "duration": 220 },
-      { "type": "wait", "ms": 420 },
+      {
+        "type": "say",
+        "text": "O copo de café expresso duplo voou e espirrou no peito do estranho.{pause=450} {speed=slow}O tempo inteiro na praça pareceu congelar por um milissegundo.{/speed}"
+      },
       { "type": "filter", "preset": "none", "duration": 500 },
       {
         "type": "show",
@@ -90,14 +101,14 @@
         "type": "say",
         "char": "js",
         "expression": "bravo",
-        "text": "(Olhando lentamente para a mancha de café no próprio peito, depois erguendo olhos afiados e cansados para Criss) Sério mesmo? Uma exceção não tratada bem no meio do meu intervalo?"
+        "text": "(Olhando lentamente para a mancha de café no próprio peito, depois erguendo olhos afiados e cansados para Criss) Sério mesmo?{pause=350} Uma exceção não tratada bem no meio do meu intervalo?"
       },
       { "type": "fx", "effect": "flash", "duration": 280, "color": "rgba(255, 111, 165, 0.35)" },
       {
         "type": "say",
         "char": "css",
         "expression": "corado",
-        "text": "(Entrando em pânico instantâneo, o rosto vermelho como #FF0000) E-eu sinto muito! De verdade! Deixa que eu limpo, eu posso mudar a cor, aplicar um filtro, esconder a opacidade—!"
+        "text": "(Entrando em pânico instantâneo, o rosto {color=#ff4d6d}vermelho como #FF0000{/color}) {shake}E-eu sinto muito! De verdade!{/shake} Deixa que eu limpo, eu posso mudar a cor, aplicar um filtro, esconder a opacidade—!"
       },
       { "type": "camera", "zoom": 1.18, "focus": "right", "duration": 550 },
       { "type": "fx", "effect": "heartbeat", "duration": 780 },
@@ -109,7 +120,7 @@
         "type": "say",
         "char": "js",
         "expression": "neutro",
-        "text": "(Franzindo a testa, a voz baixa e rouca, mas sem soltar o pulso dela imediatamente) Para quieta. Você vai acabar quebrando o layout inteiro da calçada se continuar se mexendo assim."
+        "text": "(Franzindo a testa, a voz baixa e rouca, mas sem soltar o pulso dela imediatamente) Para quieta.{pause=380} Você vai acabar quebrando o layout inteiro da calçada se continuar se mexendo assim."
       },
       { "type": "camera", "reset": true, "duration": 600 },
       {
@@ -141,13 +152,13 @@
                 "type": "say",
                 "char": "css",
                 "expression": "corado",
-                "text": "Você parece saber exatamente como tudo funciona aqui... Poderia nos ajudar?"
+                "text": "Você parece saber exatamente como tudo funciona aqui...{pause=320} Poderia nos ajudar?"
               },
               {
                 "type": "say",
                 "char": "js",
                 "expression": "surpreso",
-                "text": "(Piscando pego de surpresa antes de puxar o capuz um pouco mais para baixo) Tsc... Não me olha com esse filtro brilhante. Meu café já virou histórico mesmo... Qual é o endereço?"
+                "text": "(Piscando pego de surpresa antes de puxar o capuz um pouco mais para baixo) Tsc...{pause=300} Não me olha com esse filtro brilhante. Meu café já virou histórico mesmo... Qual é o endereço?"
               },
               {
                 "type": "say",

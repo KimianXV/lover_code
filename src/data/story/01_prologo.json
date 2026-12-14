@@ -12,11 +12,15 @@
         "type": "titleCard",
         "title": "Prólogo",
         "subtitle": "O Sonho em Cascata",
-        "duration": 2300
+        "duration": 2200
       },
-      { "type": "cutscene", "id": "abertura_sonho" },
+      { "type": "cg", "id": "sonho_cascata" },
       { "type": "filter", "preset": "dream", "duration": 600 },
       { "type": "overlay", "id": "geoShapes", "action": "start" },
+      {
+        "type": "say",
+        "text": "No princípio, não havia chão, nem teto, nem gravidade.{pause=380} Apenas uma imensidão de código e possibilidades esperando para ganhar forma."
+      },
       {
         "type": "say",
         "text": "No centro desse turbilhão de paletas hexadecimais e fontes tipográficas voadoras, uma garota tentava desesperadamente segurar um chapéu que insistia em flutuar três pixels acima de sua cabeça."
@@ -41,13 +45,13 @@
       },
       {
         "type": "say",
-        "text": "O problema? Sua mente funciona em cascata: uma ideia atropela a outra, ela vive esquecendo onde deixou seu próprio z-index e basta um pequeno conflito de regras para deixá-la completamente confusa e corada."
+        "text": "O problema? Sua mente funciona em cascata: uma ideia atropela a outra, ela vive esquecendo onde deixou seu próprio {color=#93c5fd}z-index{/color} e basta um pequeno conflito de regras para deixá-la completamente confusa e corada."
       },
       {
         "type": "say",
         "char": "css",
         "expression": "surpreso",
-        "text": "(Segurando os próprios cachos enquanto o chão muda de rosa-quartzo para azul-ciano) Espera, espera! Eu não declarei essa transição! Quem mexeu na minha folha de estilos?!"
+        "text": "(Segurando os próprios cachos enquanto o chão muda de rosa-quartzo para azul-ciano) Espera, espera!{pause=300} Eu não declarei essa transição! {shake}Quem mexeu na minha folha de estilos?!{/shake}"
       },
       { "type": "fx", "effect": "glitch", "duration": 520 },
       {
@@ -59,7 +63,7 @@
       { "type": "fx", "effect": "borderPulse", "duration": 680 },
       {
         "type": "say",
-        "text": "TOC! TOC! TOC!"
+        "text": "{shake}TOC! TOC! TOC!{/shake}"
       },
       {
         "type": "say",
@@ -75,20 +79,26 @@
       { "type": "bg", "bg": "bedroom" },
       { "type": "bgm", "track": "html_css" },
       { "type": "sfx", "sfx": "woodKnock" },
-      { "type": "cutscene", "id": "despertar_olhos" },
-      { "type": "fx", "effect": "blink", "duration": 800 },
+      { "type": "sfx", "sfx": "morningBirds" },
+      { "type": "cg", "id": "despertar_visao" },
+      { "type": "fx", "effect": "blink", "duration": 820 },
+      {
+        "type": "say",
+        "text": "{speed=slow}Criss entreabriu os olhos devagar,{/speed} enroscada nos lençóis. O quarto simples, cheirando a lavanda e terra molhada, começou a ganhar foco ao seu redor..."
+      },
+      { "type": "cg", "id": "despertar_heather" },
       { "type": "filter", "preset": "warm", "duration": 500 },
       { "type": "overlay", "id": "goldenDust", "action": "start" },
+      {
+        "type": "say",
+        "text": "Antes mesmo que ela pudesse alinhar seus pensamentos ao centro, uma silhueta calorosa e muito familiar já estava inclinada à sua frente na luz dourada da manhã."
+      },
       {
         "type": "show",
         "char": "css",
         "slot": "right",
         "expression": "surpreso",
         "anim": "fade"
-      },
-      {
-        "type": "say",
-        "text": "Criss abriu os olhos de repente, enroscada nos lençóis. O quarto simples, cheirando a lavanda e terra molhada, finalmente se estabilizou ao seu redor."
       },
       {
         "type": "show",
@@ -115,7 +125,7 @@
         "type": "say",
         "char": "css",
         "expression": "triste",
-        "text": "(Esfregando os olhos, ainda meio zonza) H-Heather? Eu estava tendo aquele sonho estranho de novo... Tudo estava flutuando sem estrutura nenhuma."
+        "text": "(Esfregando os olhos, ainda meio zonza) H-Heather?{pause=350} Eu estava tendo aquele sonho estranho de novo... Tudo estava flutuando sem estrutura nenhuma."
       },
       {
         "type": "say",
@@ -142,7 +152,7 @@
         "type": "say",
         "char": "html",
         "expression": "feliz",
-        "text": "(Os olhos dele brilham com uma empolgação contagiante) Mas hoje não é dia de ficar sonhando! Arruma suas malas, coloca suas melhores fontes e suas paletas favoritas. Nós finalmente conseguimos nossa passagem de deploy. Vamos sair de Localhost... vamos para a Cidade Grande!"
+        "text": "(Os olhos dele brilham com uma empolgação contagiante) Mas hoje não é dia de ficar sonhando! Arruma suas malas, coloca suas melhores fontes e suas paletas favoritas. Nós finalmente conseguimos nossa passagem de deploy. Vamos sair de Localhost...{pause=420} vamos para a {wave}Cidade Grande!{/wave}"
       },
       { "type": "camera", "reset": true, "duration": 550 },
       {
@@ -177,7 +187,7 @@
                 "type": "say",
                 "char": "css",
                 "expression": "surpreso",
-                "text": "C-Cidade Grande?! Hoje?! Mas minhas animações ainda estão cheias de gambiarras, Heather! E se lá eles usarem padrões super rígidos?!"
+                "text": "{shake}C-Cidade Grande?! Hoje?!{/shake} Mas minhas animações ainda estão cheias de gambiarras, Heather! E se lá eles usarem padrões super rígidos?!"
               },
               {
                 "type": "say",

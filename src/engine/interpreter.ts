@@ -1,3 +1,4 @@
+import { RESERVED_INLINE_TAGS, stripRichTextTags } from "./richText";
 import type {
   AffectionMap,
   AnimType,
@@ -341,6 +342,9 @@ export function evaluateCondition(
 export function interpolateText(varsObj: Record<string, unknown>, rawText?: string): string {
   if (!rawText) return "";
   return rawText.replace(/\{([a-zA-Z0-9_.]+)\}/g, (match, varPath: string) => {
+    if (RESERVED_INLINE_TAGS.has(varPath.toLowerCase())) {
+      return match;
+    }
     const val = readNestedVar(varsObj, varPath);
     return val !== undefined ? String(val) : match;
   });
@@ -689,6 +693,8 @@ export function runUntilInteractive(
       }
 
       case "show": {
+        // Quando os personagens entram no palco, oculta automaticamente qualquer imagem de cutscene/CG ativa
+        state.activeCg = null;
         state = placeCharacterOnState(state, cmd.char, cmd.slot || "center", {
           expression: cmd.expression,
           anim: cmd.anim || "fade"
@@ -791,7 +797,7 @@ export function runUntilInteractive(
             kind: "say" as const,
             speaker,
             color,
-            text: resolvedText,
+            text: stripRichTextTags(resolvedText),
             lineKey
           }
         ].slice(-MAX_HISTORY_ENTRIES);

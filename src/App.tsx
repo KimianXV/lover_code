@@ -128,7 +128,12 @@ export default function App() {
   // Sincroniza volumes e mute com o AudioManager e salva settings no localStorage
   useEffect(() => {
     saveSettings(settings);
-    audioManagerRef.current?.setSettings(settings.bgmVolume, settings.sfxVolume, isMuted);
+    audioManagerRef.current?.setSettings(
+      settings.bgmVolume,
+      settings.sfxVolume,
+      isMuted,
+      settings.voiceVolume
+    );
   }, [settings, isMuted]);
 
   // Troca de BGM com loop e crossfade conforme tela/cenário/override
@@ -212,6 +217,10 @@ export default function App() {
 
   const playUiClick = useCallback(() => {
     audioManagerRef.current?.playSfx("click");
+  }, []);
+
+  const handleVoiceBlip = useCallback((charKey: string) => {
+    audioManagerRef.current?.playVoiceBlip(charKey);
   }, []);
 
   const handleCutscenePlayBgm = useCallback((trackId: string) => {
@@ -337,6 +346,9 @@ export default function App() {
     setSettings((prev) => normalizeSettings({ ...prev, ...patch }));
     if (patch.sfxVolume !== undefined) {
       audioManagerRef.current?.playSfx("click");
+    }
+    if (patch.voiceVolume !== undefined) {
+      audioManagerRef.current?.playVoiceBlip("css");
     }
   }, []);
 
@@ -638,6 +650,7 @@ export default function App() {
                 skipMode={skipMode}
                 isCurrentLineRead={isCurrentLineRead}
                 isPausedOrBlocked={isDialogueBlocked}
+                onVoiceBlip={handleVoiceBlip}
                 onAdvance={handleAdvanceDialogue}
                 onToggleAuto={handleToggleAuto}
                 onToggleSkip={handleToggleSkip}

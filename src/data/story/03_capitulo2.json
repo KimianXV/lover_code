@@ -12,7 +12,7 @@
         "type": "titleCard",
         "title": "Capítulo 2",
         "subtitle": "Conflitos de Especificidade",
-        "duration": 2300
+        "duration": 2200
       },
       { "type": "filter", "preset": "grayscale", "duration": 450 },
       { "type": "overlay", "id": "dataRain", "action": "start" },
@@ -58,7 +58,7 @@
         "type": "say",
         "char": "css",
         "expression": "feliz",
-        "text": "(Caminhando pelo centro da sala, observando cada canto com os olhos brilhando de ideias) Mas é tão escuro! Parece um terminal vazio. Um pouco de luz quente aqui, uma almofada ali... ia deixar tudo muito mais acolhedor!"
+        "text": "(Caminhando pelo centro da sala, observando cada canto com os olhos brilhando de ideias) Mas é tão escuro! Parece um terminal vazio. Um pouco de luz quente aqui, uma almofada ali... {wave}ia deixar tudo muito mais acolhedor!{/wave}"
       },
       { "type": "fx", "effect": "flash", "duration": 420, "color": "rgba(251, 207, 232, 0.55)" },
       { "type": "filter", "preset": "none", "duration": 700 },
@@ -70,13 +70,13 @@
         "type": "say",
         "char": "js",
         "expression": "surpreso",
-        "text": "(Parando de digitar e encarando a manta como se fosse um vírus desconhecido) Ei. Quem autorizou essa sobrescrita no meu mobiliário?"
+        "text": "(Parando de digitar e encarando a manta como se fosse um vírus desconhecido) Ei.{pause=320} Quem autorizou essa sobrescrita no meu mobiliário?"
       },
       {
         "type": "say",
         "char": "css",
         "expression": "feliz",
-        "text": "(Sorrindo de forma doce e teimosa, cruzando os braços) Considere isso uma regra !important. Você precisa de um pouco de cor nessa vida, Jared."
+        "text": "(Sorrindo de forma doce e teimosa, cruzando os braços) Considere isso uma regra {color=#ff6fa5}!important{/color}. Você precisa de um pouco de cor nessa vida, Jared."
       },
       { "type": "camera", "zoom": 1.16, "focus": "right", "duration": 600 },
       {
@@ -102,7 +102,7 @@
         "type": "say",
         "char": "js",
         "expression": "corado",
-        "text": "(Empurrando a mão de Heather Marshall de leve e puxando o capuz mais para frente, tentando recuperar a postura rabugenta) Tanto faz. Só não mexam nos meus cabos principais. E... (ele olha de relance para Criss, a voz suavizando quase imperceptivelmente) ...tem chá quente na cozinha. Vocês parecem congelando."
+        "text": "(Empurrando a mão de Heather Marshall de leve e puxando o capuz mais para frente, tentando recuperar a postura rabugenta) Tanto faz. Só não mexam nos meus cabos principais. E...{pause=500} (ele olha de relance para Criss, a voz suavizando quase imperceptivelmente) {speed=slow}...tem chá quente na cozinha. Vocês parecem congelando.{/speed}"
       },
       {
         "type": "show",
@@ -154,13 +154,13 @@
       },
       {
         "type": "say",
-        "text": "Um estrondo grave faz as janelas vibrarem. As luzes do loft piscam em vermelho."
+        "text": "Um estrondo grave faz as janelas vibrarem. As luzes do loft piscam em {color=#f87171}vermelho{/color}."
       },
       {
         "type": "say",
         "char": "js",
         "expression": "bravo",
-        "text": "(Levantando-se num pulo, a expressão mudando instantaneamente para alerta máximo) Droga... uma queda de servidor no setor leste. O sistema inteiro está entrando em colapso!"
+        "text": "(Levantando-se num pulo, a expressão mudando instantaneamente para alerta máximo) {shake}Droga...{/shake}{pause=350} uma queda de servidor no setor leste. O sistema inteiro está entrando em colapso!"
       },
       {
         "type": "say",
@@ -173,7 +173,7 @@
         "type": "say",
         "char": "css",
         "expression": "bravo",
-        "text": "(Olhando para os dois rapazes, sentindo uma determinação inesperada tomar conta de sua confusão habitual) Digam o que eu preciso fazer. Se formos trabalhar juntos, ninguém aqui vai sair do ar hoje!"
+        "text": "(Olhando para os dois rapazes, sentindo uma determinação inesperada tomar conta de sua confusão habitual) {speed=slow}Digam o que eu preciso fazer.{/speed}{pause=350} Se formos trabalhar juntos, {wave}ninguém aqui vai sair do ar hoje!{/wave}"
       },
       { "type": "camera", "reset": true, "duration": 500 },
       {
@@ -235,7 +235,7 @@
                 "type": "say",
                 "char": "js",
                 "expression": "neutro",
-                "text": "(Trocando um olhar rápido de respeito com Heather Marshall) ...Nada mal para uma regra `!important`. Vamos nessa!"
+                "text": "(Trocando um olhar rápido de respeito com Heather Marshall) ...Nada mal para uma regra {color=#ff6fa5}!important{/color}. Vamos nessa!"
               }
             ],
             "jump": "cap2_encerramento"

@@ -157,7 +157,9 @@ describe("Interpretador puro da Engine e Sistema de Afeição", () => {
           { type: "cutscene", id: "abertura_sonho" },
           { type: "wait", ms: 400 },
           { type: "cg", id: "sonho_cascata" },
-          { type: "say", char: "css", text: "Cena com efeitos ativos!" }
+          { type: "say", char: "css", text: "{shake}Cena{/shake} com efeitos ativos!" },
+          { type: "show", char: "css", slot: "center", expression: "feliz" },
+          { type: "say", char: "css", text: "Personagem entrou e a CG sumiu!" }
         ]
       }
     };
@@ -196,6 +198,9 @@ describe("Interpretador puro da Engine e Sistema de Afeição", () => {
     expect(state.waitingType).toBe("say");
     expect(state.activeCg?.id).toBe("sonho_cascata");
     expect(state.activeCg?.src).toBe("/assets/cutscenes/dream_vortex.jpg");
+    // Backlog guarda a fala limpa (sem {shake}) enquanto dialogueLine mantém as tags para o typewriter
+    expect(state.dialogueLine?.text).toBe("{shake}Cena{/shake} com efeitos ativos!");
+    expect(state.history[state.history.length - 1].text).toBe("Cena com efeitos ativos!");
 
     // Verifica serialização completa de overlays, filtro, câmera e CG ativa
     const restored = JSON.parse(JSON.stringify(state));
@@ -203,5 +208,10 @@ describe("Interpretador puro da Engine e Sistema de Afeição", () => {
     expect(restored.activeFilter.preset).toBe("dream");
     expect(restored.camera.zoom).toBe(1.2);
     expect(restored.activeCg.id).toBe("sonho_cascata");
+
+    // Ao avançar para o comando `show`, a CG é ocultada automaticamente quando o personagem entra
+    state = advanceEngineAfterSay(state, vfxStory, CHARACTERS_DATA, CUTSCENES_DATA);
+    expect(state.characters.center?.id).toBe("css");
+    expect(state.activeCg).toBeNull();
   });
 });

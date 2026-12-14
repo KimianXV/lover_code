@@ -4,6 +4,7 @@ import {
   readNestedVar,
   type EngineState
 } from "./interpreter";
+import { stripRichTextTags } from "./richText";
 
 export const SAVE_FORMAT_VERSION = 1;
 export const SAVE_SLOTS_COUNT = 4; // Slots manuais 1..4 ("3+ slots")
@@ -58,7 +59,9 @@ export function buildSaveRecord(slotId: number, state: EngineState, now = new Da
     rawText = state.dialogueLine?.text || "";
   }
 
-  const textPreview = rawText.length > 90 ? `${rawText.slice(0, 87)}...` : rawText;
+  const cleanRawText = stripRichTextTags(rawText);
+  const textPreview =
+    cleanRawText.length > 90 ? `${cleanRawText.slice(0, 87)}...` : cleanRawText;
 
   return {
     saveVersion: SAVE_FORMAT_VERSION,
@@ -245,6 +248,6 @@ export function unlockCgIds(
  * Calcula atraso de leitura automática (modo Auto) proporcional ao tamanho da fala.
  */
 export function computeAutoAdvanceDelayMs(text: string): number {
-  const len = text.trim().length;
+  const len = stripRichTextTags(text).trim().length;
   return Math.min(3600, Math.max(1250, len * 36));
 }

@@ -1,16 +1,10 @@
 {
-  "dream": {
-    "label": "Vazio Etéreo em Cascata",
-    "image": "/assets/cutscenes/dream_vortex.jpg"
-  },
+  "dream": { "label": "Vazio Etéreo em Cascata" },
   "bedroom": { "label": "Quarto em Localhost" },
   "rural": { "label": "Zona Rural (Localhost)" },
   "station": { "label": "Estação de Webópolis" },
   "loft": { "label": "Loft Industrial de Jared Scott" },
   "loft_alert": { "label": "Loft em Alerta Vermelho" },
   "cafe": { "label": "Cafeteria" },
-  "city": {
-    "label": "Cidade Grande (Webópolis)",
-    "image": "/assets/cutscenes/city_arrival_pair.jpg"
-  }
+  "city": { "label": "Cidade Grande (Webópolis)" }
 }

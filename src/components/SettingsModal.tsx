@@ -58,7 +58,8 @@ export default function SettingsModal({
   const isDefault =
     settings.textSpeed === DEFAULT_SETTINGS.textSpeed &&
     settings.bgmVolume === DEFAULT_SETTINGS.bgmVolume &&
-    settings.sfxVolume === DEFAULT_SETTINGS.sfxVolume;
+    settings.sfxVolume === DEFAULT_SETTINGS.sfxVolume &&
+    settings.voiceVolume === DEFAULT_SETTINGS.voiceVolume;
 
   return (
     <div
@@ -146,6 +147,25 @@ export default function SettingsModal({
               value={settings.sfxVolume}
               className="settings-slider"
               onChange={(e) => onUpdateSettings({ sfxVolume: Number(e.target.value) })}
+            />
+          </div>
+
+          {/* Volume das Vozes (Blips por Personagem) */}
+          <div className="settings-group">
+            <div className="settings-row-top">
+              <label htmlFor="slider-voice" className="settings-label">
+                Volume das Vozes (Blips)
+              </label>
+              <span className="settings-value">{settings.voiceVolume}%</span>
+            </div>
+            <input
+              id="slider-voice"
+              type="range"
+              min={0}
+              max={100}
+              value={settings.voiceVolume}
+              className="settings-slider"
+              onChange={(e) => onUpdateSettings({ voiceVolume: Number(e.target.value) })}
             />
           </div>
 
