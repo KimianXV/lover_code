@@ -1904,6 +1904,820 @@ body,
   }
 }
 
+/* ==========================================================================
+   Etapas 10.1 & 10.3: Motor de VFX, Câmera, Filtros, CGs, TitleCard e Cutscenes
+   ========================================================================== */
+#layer-bg.has-bg-image::before,
+#layer-bg.has-bg-image::after {
+  display: none;
+}
+
+.stage-camera-rig {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  transform-origin: var(--cam-origin-x, 50%) 44%;
+  transform: scale(var(--cam-zoom, 1)) translate(var(--cam-pan-x, 0%), var(--cam-pan-y, 0%));
+  transition:
+    transform var(--cam-duration, 700ms) cubic-bezier(0.22, 1, 0.36, 1),
+    filter var(--filter-duration, 400ms) ease;
+  will-change: transform, filter;
+  pointer-events: none;
+}
+
+/* Presets de filtros persistentes */
+.stage-camera-rig[data-filter="dream"],
+.cutscene-viewport[data-filter="dream"] {
+  animation: vfxDreamHue 9s ease-in-out infinite;
+}
+
+.stage-camera-rig[data-filter="grayscale"],
+.cutscene-viewport[data-filter="grayscale"] {
+  filter: grayscale(0.88) contrast(1.06);
+}
+
+.stage-camera-rig[data-filter="freeze"],
+.cutscene-viewport[data-filter="freeze"] {
+  filter: saturate(0.28) contrast(1.18) brightness(0.94) hue-rotate(195deg);
+}
+
+.stage-camera-rig[data-filter="warm"],
+.cutscene-viewport[data-filter="warm"] {
+  filter: sepia(0.18) saturate(1.18) brightness(1.04);
+}
+
+.stage-camera-rig[data-filter="blur"],
+.cutscene-viewport[data-filter="blur"] {
+  filter: blur(4px) brightness(0.92);
+}
+
+@keyframes vfxDreamHue {
+  0%,
+  100% {
+    filter: saturate(1.18) hue-rotate(0deg);
+  }
+  50% {
+    filter: saturate(1.32) hue-rotate(28deg);
+  }
+}
+
+/* Tremor de tela (shake) */
+.is-shaking-soft {
+  animation: vfxShakeSoft 0.45s ease-out 1;
+}
+
+.is-shaking-normal {
+  animation: vfxShakeNormal 0.52s ease-out 1;
+}
+
+.is-shaking-strong {
+  animation: vfxShakeStrong 0.62s cubic-bezier(0.36, 0.07, 0.19, 0.97) 1;
+}
+
+@keyframes vfxShakeSoft {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: -4px 2px;
+  }
+  50% {
+    translate: 4px -2px;
+  }
+  75% {
+    translate: -2px 1px;
+  }
+}
+
+@keyframes vfxShakeNormal {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: -8px 4px;
+  }
+  40% {
+    translate: 8px -5px;
+  }
+  60% {
+    translate: -6px -3px;
+  }
+  80% {
+    translate: 5px 3px;
+  }
+}
+
+@keyframes vfxShakeStrong {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  15% {
+    translate: -14px 7px;
+  }
+  30% {
+    translate: 13px -8px;
+  }
+  45% {
+    translate: -11px -5px;
+  }
+  60% {
+    translate: 10px 6px;
+  }
+  75% {
+    translate: -6px 4px;
+  }
+  90% {
+    translate: 4px -3px;
+  }
+}
+
+/* Camadas de Overlays e FX */
+.vfx-layer-back {
+  z-index: 15;
+  overflow: hidden;
+}
+
+.vfx-layer-front {
+  z-index: 44;
+  overflow: hidden;
+}
+
+.vfx-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Overlay: geoShapes (formas geométricas pastéis flutuando) */
+.geo-particle {
+  position: absolute;
+  bottom: -12%;
+  left: var(--p-left, 50%);
+  width: clamp(16px, 2.5vw, 34px);
+  height: clamp(16px, 2.5vw, 34px);
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 14px rgba(192, 132, 252, 0.38);
+  opacity: 0;
+  animation: geoFloatUp var(--p-dur, 8s) linear var(--p-delay, 0s) infinite;
+}
+
+.geo-particle.shape-0 {
+  border-radius: 50%;
+  border-color: rgba(103, 232, 249, 0.55);
+}
+
+.geo-particle.shape-1 {
+  border-radius: 4px;
+  border-color: rgba(244, 114, 182, 0.55);
+}
+
+.geo-particle.shape-2 {
+  transform: rotate(45deg);
+  border-color: rgba(196, 181, 253, 0.6);
+}
+
+.geo-particle.shape-3 {
+  border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+  border-color: rgba(147, 197, 253, 0.55);
+}
+
+@keyframes geoFloatUp {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(0.8);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.72;
+  }
+  85% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(-115vh) rotate(240deg) scale(1.15);
+    opacity: 0;
+  }
+}
+
+/* Overlay: goldenDust (poeira dourada matinal) */
+.dust-mote {
+  position: absolute;
+  left: var(--m-left, 50%);
+  top: var(--m-top, 50%);
+  width: clamp(4px, 0.55vw, 8px);
+  height: clamp(4px, 0.55vw, 8px);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fef3c7 0%, rgba(251, 191, 36, 0.25) 75%, transparent 100%);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.65);
+  opacity: 0;
+  animation: dustDrift var(--m-dur, 5s) ease-in-out var(--m-delay, 0s) infinite;
+}
+
+@keyframes dustDrift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(0.75);
+    opacity: 0.15;
+  }
+  50% {
+    transform: translate(14px, -18px) scale(1.25);
+    opacity: 0.85;
+  }
+}
+
+/* Overlay: dataRain (chuva de dados noturna) */
+.data-rain-stream {
+  position: absolute;
+  top: -18%;
+  left: var(--r-left, 10%);
+  writing-mode: vertical-rl;
+  font-family: var(--font-mono);
+  font-size: clamp(0.62rem, 0.95vw, 0.82rem);
+  letter-spacing: 0.14em;
+  color: rgba(56, 189, 248, 0.42);
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+  opacity: 0;
+  animation: dataRainFall var(--r-dur, 3.2s) linear var(--r-delay, 0s) infinite;
+}
+
+@keyframes dataRainFall {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.78;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(125vh);
+    opacity: 0;
+  }
+}
+
+/* Overlay: neonFlicker */
+.vfx-neon-flicker {
+  background:
+    radial-gradient(circle at 12% 22%, rgba(244, 114, 182, 0.18) 0%, transparent 42%),
+    radial-gradient(circle at 88% 26%, rgba(34, 211, 238, 0.2) 0%, transparent 44%);
+  animation: vfxNeonPulse 2.6s ease-in-out infinite;
+}
+
+@keyframes vfxNeonPulse {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  42% {
+    opacity: 0.35;
+  }
+  48% {
+    opacity: 1;
+  }
+  54% {
+    opacity: 0.5;
+  }
+}
+
+/* Overlay: sparkles */
+.sparkle-star {
+  position: absolute;
+  left: var(--s-left, 50%);
+  top: var(--s-top, 40%);
+  color: #fbcfe8;
+  font-size: clamp(0.85rem, 1.5vw, 1.35rem);
+  text-shadow:
+    0 0 10px rgba(255, 111, 165, 0.9),
+    0 0 20px rgba(250, 204, 21, 0.6);
+  opacity: 0;
+  animation: sparkleTwinkle 2.2s ease-in-out var(--s-delay, 0s) infinite;
+}
+
+@keyframes sparkleTwinkle {
+  0%,
+  100% {
+    transform: scale(0.4) rotate(0deg);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2) rotate(25deg);
+    opacity: 0.95;
+  }
+}
+
+/* Overlay frontal: alertStrobe & scanlines */
+.vfx-alert-strobe {
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 38%,
+    rgba(239, 68, 68, 0.34) 100%
+  );
+  box-shadow: inset 0 0 55px rgba(239, 68, 68, 0.45);
+  animation: alertStrobePulse 1.05s ease-in-out infinite;
+}
+
+@keyframes alertStrobePulse {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+.vfx-scanlines {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.18) 0px,
+    rgba(0, 0, 0, 0.18) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  opacity: 0.72;
+}
+
+/* FX Instantâneos */
+.vfx-instant-flash {
+  position: absolute;
+  inset: 0;
+  background: var(--fx-color, #ffffff);
+  animation: fxFlashOut var(--fx-duration, 560ms) ease-out forwards;
+}
+
+@keyframes fxFlashOut {
+  0% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.vfx-instant-heartbeat {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 42%,
+    rgba(255, 111, 165, 0.42) 100%
+  );
+  animation: fxHeartbeatPulse var(--fx-duration, 750ms) ease-in-out forwards;
+}
+
+@keyframes fxHeartbeatPulse {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  25% {
+    opacity: 0.9;
+    transform: scale(1.02);
+  }
+  45% {
+    opacity: 0.25;
+  }
+  70% {
+    opacity: 0.95;
+    transform: scale(1.03);
+  }
+}
+
+.vfx-instant-border-pulse {
+  position: absolute;
+  inset: 6px;
+  border: 5px solid rgba(251, 191, 36, 0.92);
+  border-radius: 6px;
+  box-shadow:
+    0 0 24px rgba(251, 191, 36, 0.6),
+    inset 0 0 24px rgba(251, 191, 36, 0.4);
+  animation: fxBorderKnock var(--fx-duration, 620ms) ease-out forwards;
+}
+
+@keyframes fxBorderKnock {
+  0% {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  25%,
+  60% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.01);
+  }
+}
+
+.vfx-instant-glitch {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      0deg,
+      transparent 18%,
+      rgba(56, 189, 248, 0.25) 19%,
+      rgba(56, 189, 248, 0.25) 23%,
+      transparent 24%,
+      transparent 62%,
+      rgba(244, 114, 182, 0.28) 63%,
+      rgba(244, 114, 182, 0.28) 67%,
+      transparent 68%
+    );
+  animation: fxGlitchSlice var(--fx-duration, 480ms) steps(3, end) forwards;
+}
+
+@keyframes fxGlitchSlice {
+  0% {
+    opacity: 1;
+    transform: translateX(-8px);
+  }
+  33% {
+    transform: translateX(10px) skewX(-2deg);
+  }
+  66% {
+    transform: translateX(-5px) skewX(2deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+}
+
+.vfx-instant-blink {
+  position: absolute;
+  inset: 0;
+}
+
+.vfx-instant-blink .eyelid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 55%;
+  background: #05070e;
+  animation: fxBlinkOpen var(--fx-duration, 850ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.vfx-instant-blink .eyelid-top {
+  top: 0;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+}
+
+.vfx-instant-blink .eyelid-bottom {
+  bottom: 0;
+  box-shadow: 0 -12px 28px rgba(0, 0, 0, 0.85);
+}
+
+@keyframes fxBlinkOpen {
+  0% {
+    height: 54%;
+  }
+  35% {
+    height: 36%;
+  }
+  55% {
+    height: 44%;
+  }
+  100% {
+    height: 0%;
+  }
+}
+
+/* Camada de CG em tela cheia */
+.cg-layer {
+  z-index: 24;
+  background: #080b14;
+  animation: cgFadeIn 0.42s ease-out;
+}
+
+.cg-layer-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cg-layer-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, transparent 52%, rgba(7, 9, 17, 0.48) 100%);
+  pointer-events: none;
+}
+
+@keyframes cgFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Cartão animado de abertura de capítulo (TitleCard) */
+.title-card-overlay {
+  z-index: 58;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(16, 21, 38, 0.92) 0%,
+    rgba(7, 9, 17, 0.97) 100%
+  );
+  backdrop-filter: blur(6px);
+  animation: titleCardFadeIn 0.4s ease-out;
+}
+
+.title-card-inner {
+  text-align: center;
+  padding: 2rem 3rem;
+  border-top: 1px solid rgba(255, 111, 165, 0.35);
+  border-bottom: 1px solid rgba(96, 165, 250, 0.35);
+  animation: titleCardSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.title-card-code-tag {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: clamp(0.72rem, 1.15vw, 0.92rem);
+  color: rgba(147, 197, 253, 0.72);
+  letter-spacing: 0.16em;
+  text-transform: lowercase;
+}
+
+.title-card-heading {
+  margin: 0.55rem 0 0.35rem;
+  font-size: clamp(1.35rem, 3.1vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: linear-gradient(90deg, #fbcfe8 0%, #ff6fa5 48%, #93c5fd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.title-card-subtitle {
+  margin-bottom: 0.6rem;
+  font-size: clamp(0.92rem, 1.65vw, 1.28rem);
+  color: #e2e8f0;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+@keyframes titleCardFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes titleCardSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Reprodutor de Cutscenes Cinematográficas */
+.cutscene-player {
+  z-index: 64;
+  pointer-events: auto;
+  background: #05070e;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  animation: titleCardFadeIn 0.35s ease-out;
+}
+
+.cutscene-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.cutscene-frame-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  will-change: transform, opacity;
+}
+
+.cutscene-frame-img.kb-none {
+  animation: cutsceneCrossfade 0.55s ease-out forwards;
+}
+
+.cutscene-frame-img.kb-zoomIn {
+  animation: cutsceneKenBurnsZoomIn 4.2s ease-out forwards;
+}
+
+.cutscene-frame-img.kb-zoomOut {
+  animation: cutsceneKenBurnsZoomOut 4.2s ease-out forwards;
+}
+
+.cutscene-frame-img.kb-panRight {
+  animation: cutsceneKenBurnsPanRight 4.2s ease-out forwards;
+}
+
+.cutscene-frame-img.kb-panLeft {
+  animation: cutsceneKenBurnsPanLeft 4.2s ease-out forwards;
+}
+
+.cutscene-frame-img.kb-panUp {
+  animation: cutsceneKenBurnsPanUp 4.2s ease-out forwards;
+}
+
+@keyframes cutsceneCrossfade {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cutsceneKenBurnsZoomIn {
+  from {
+    opacity: 0.3;
+    transform: scale(1.01);
+  }
+  18% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.09);
+  }
+}
+
+@keyframes cutsceneKenBurnsZoomOut {
+  from {
+    opacity: 0.3;
+    transform: scale(1.1);
+  }
+  18% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.01);
+  }
+}
+
+@keyframes cutsceneKenBurnsPanRight {
+  from {
+    opacity: 0.3;
+    transform: scale(1.08) translateX(-2.2%);
+  }
+  18% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.08) translateX(2.2%);
+  }
+}
+
+@keyframes cutsceneKenBurnsPanLeft {
+  from {
+    opacity: 0.3;
+    transform: scale(1.08) translateX(2.2%);
+  }
+  18% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.08) translateX(-2.2%);
+  }
+}
+
+@keyframes cutsceneKenBurnsPanUp {
+  from {
+    opacity: 0.3;
+    transform: scale(1.08) translateY(2.4%);
+  }
+  18% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.08) translateY(-1.8%);
+  }
+}
+
+.cutscene-letterbox {
+  position: relative;
+  z-index: 66;
+  width: 100%;
+  background: linear-gradient(180deg, rgba(4, 6, 12, 0.92) 0%, rgba(4, 6, 12, 0.78) 100%);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  padding: 0.65rem 1.4rem;
+}
+
+.cutscene-letterbox-top {
+  min-height: 10%;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cutscene-letterbox-bottom {
+  min-height: 16%;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.45rem;
+  border-top: 1px solid rgba(255, 111, 165, 0.2);
+  background: linear-gradient(0deg, rgba(4, 6, 12, 0.95) 0%, rgba(7, 10, 20, 0.8) 100%);
+}
+
+.cutscene-badge {
+  font-family: var(--font-mono);
+  font-size: clamp(0.66rem, 1.05vw, 0.82rem);
+  color: rgba(251, 207, 232, 0.85);
+  letter-spacing: 0.08em;
+}
+
+.cutscene-skip-btn {
+  padding: 0.34em 0.85em;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(15, 23, 42, 0.78);
+  color: #f8fafc;
+  font-family: var(--font-sans);
+  font-size: clamp(0.68rem, 1.05vw, 0.82rem);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.15s ease;
+}
+
+.cutscene-skip-btn:hover {
+  background: rgba(255, 111, 165, 0.26);
+  border-color: rgba(255, 111, 165, 0.75);
+  transform: translateY(-1px);
+}
+
+.cutscene-caption {
+  max-width: 82%;
+  text-align: center;
+  font-size: clamp(0.84rem, 1.48vw, 1.14rem);
+  line-height: 1.45;
+  color: #f8fafc;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+  animation: titleCardSlideUp 0.35s ease-out;
+}
+
+.cutscene-speaker {
+  color: #ff6fa5;
+}
+
+.cutscene-progress {
+  display: flex;
+  gap: 0.38rem;
+  align-items: center;
+}
+
+.cutscene-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.35);
+  transition:
+    width 0.22s ease,
+    background 0.22s ease;
+}
+
+.cutscene-dot.is-active {
+  width: 20px;
+  background: #ff6fa5;
+}
+
+.cutscene-dot.is-done {
+  background: rgba(147, 197, 253, 0.75);
+}
+
 /* Respeita preferência de movimento reduzido do sistema operacional */
 @media (prefers-reduced-motion: reduce) {
   *,

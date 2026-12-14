@@ -4,12 +4,19 @@
   "scenes": {
     "cap1_chegada": [
       { "type": "hide", "all": true, "anim": "fade" },
-      { "type": "bg", "bg": "station" },
+      { "type": "overlay", "action": "clear" },
+      { "type": "filter", "preset": "none" },
+      { "type": "camera", "reset": true },
+      { "type": "bg", "bg": "city" },
       { "type": "bgm", "track": "city" },
       {
-        "type": "say",
-        "text": "CAPÍTULO 1 — Deploy na Metrópole"
+        "type": "titleCard",
+        "title": "Capítulo 1",
+        "subtitle": "Deploy na Metrópole",
+        "duration": 2300
       },
+      { "type": "cutscene", "id": "chegada_cidade" },
+      { "type": "overlay", "id": "neonFlicker", "action": "start" },
       {
         "type": "say",
         "text": "A transição da pacata vida rural de Localhost para o servidor principal parecia um choque térmico. O ar da metrópole zumbia com dados trafegando a mil por segundo. Multidões de componentes passavam apressados, empurrando uns aos outros em avenidas de múltiplas colunas."
@@ -42,15 +49,28 @@
       },
       {
         "type": "say",
-        "text": "Mas o fluxo da cidade era traiçoeiro. Uma onda repentina de requisições passou correndo pela calçada. Criss tentou desviar, tropeçou nos próprios cadarços desamarrados e, num reflexo desesperado para se equilibrar, acabou derrubando o copo de café expresso duplo de um rapaz encostado em um poste."
+        "text": "Mas o fluxo da cidade era traiçoeiro. Uma onda repentina de requisições passou correndo pela calçada. Criss tentou desviar, tropeçou nos próprios cadarços desamarrados e, num reflexo desesperado para se equilibrar—"
       },
-      { "type": "sfx", "sfx": "cupDrop" },
-      { "type": "sfx", "sfx": "systemAlert" },
-      {
-        "type": "say",
-        "text": "O líquido escuro espirrou diretamente no moletom preto do estranho. O tempo na praça pareceu congelar por um milissegundo."
-      },
+      { "type": "cutscene", "id": "encontro_javascript" },
+      { "type": "bg", "bg": "station" },
       { "type": "bgm", "track": "js_encounter" },
+      { "type": "filter", "preset": "freeze", "duration": 220 },
+      { "type": "wait", "ms": 420 },
+      { "type": "filter", "preset": "none", "duration": 500 },
+      {
+        "type": "show",
+        "char": "html",
+        "slot": "left",
+        "expression": "surpreso",
+        "anim": "fade"
+      },
+      {
+        "type": "show",
+        "char": "css",
+        "slot": "center",
+        "expression": "surpreso",
+        "anim": "fade"
+      },
       {
         "type": "show",
         "char": "js",
@@ -72,12 +92,15 @@
         "expression": "bravo",
         "text": "(Olhando lentamente para a mancha de café no próprio peito, depois erguendo olhos afiados e cansados para Criss) Sério mesmo? Uma exceção não tratada bem no meio do meu intervalo?"
       },
+      { "type": "fx", "effect": "flash", "duration": 280, "color": "rgba(255, 111, 165, 0.35)" },
       {
         "type": "say",
         "char": "css",
         "expression": "corado",
         "text": "(Entrando em pânico instantâneo, o rosto vermelho como #FF0000) E-eu sinto muito! De verdade! Deixa que eu limpo, eu posso mudar a cor, aplicar um filtro, esconder a opacidade—!"
       },
+      { "type": "camera", "zoom": 1.18, "focus": "right", "duration": 550 },
+      { "type": "fx", "effect": "heartbeat", "duration": 780 },
       {
         "type": "say",
         "text": "Ela tentou limpar a blusa dele com as mãos trêmulas, mas acabou apenas espalhando a mancha e quase perdendo o equilíbrio de novo. Antes que ela caísse no asfalto, a mão de Jared Scott disparou com reflexos absurdos, segurando o pulso dela com firmeza para estabilizá-la."
@@ -88,6 +111,7 @@
         "expression": "neutro",
         "text": "(Franzindo a testa, a voz baixa e rouca, mas sem soltar o pulso dela imediatamente) Para quieta. Você vai acabar quebrando o layout inteiro da calçada se continuar se mexendo assim."
       },
+      { "type": "camera", "reset": true, "duration": 600 },
       {
         "type": "say",
         "char": "html",

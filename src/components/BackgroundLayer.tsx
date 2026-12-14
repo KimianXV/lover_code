@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { BACKGROUNDS } from "@/data";
 
 interface BackgroundLayerProps {
@@ -18,7 +18,6 @@ export default function BackgroundLayer({ background }: BackgroundLayerProps) {
     if (prev === background) return undefined;
     prevBgRef.current = background;
 
-    // Na carga inicial ("none" -> primeiro cenário), entra direto sem piscar preto
     if (prev === "none" || background === "none") {
       setDisplayedBg(background);
       return undefined;
@@ -39,7 +38,17 @@ export default function BackgroundLayer({ background }: BackgroundLayerProps) {
     : displayedBg && displayedBg !== "none"
       ? "custom"
       : "none";
-  const customStyle = dataBg === "custom" ? { background: displayedBg } : undefined;
+
+  let customStyle: CSSProperties | undefined;
+  if (dataBg === "custom") {
+    customStyle = { background: displayedBg };
+  } else if (preset?.image) {
+    customStyle = {
+      backgroundImage: `url("${preset.image}")`,
+      backgroundSize: "cover",
+      backgroundPosition: "center"
+    };
+  }
 
   const labelText = preset
     ? `BG: ${preset.label} (${displayedBg})`
@@ -49,7 +58,12 @@ export default function BackgroundLayer({ background }: BackgroundLayerProps) {
 
   return (
     <>
-      <div id="layer-bg" className="layer" data-bg={dataBg} style={customStyle}>
+      <div
+        id="layer-bg"
+        className={`layer ${preset?.image ? "has-bg-image" : ""}`.trim()}
+        data-bg={dataBg}
+        style={customStyle}
+      >
         <div className="bg-ambient-vignette" aria-hidden="true" />
         {import.meta.env.DEV && (
           <span id="bg-label" className="bg-placeholder-tag">

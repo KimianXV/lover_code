@@ -4,12 +4,18 @@
   "scenes": {
     "cap2_loft": [
       { "type": "hide", "all": true, "anim": "fade" },
+      { "type": "overlay", "action": "clear" },
+      { "type": "camera", "reset": true },
       { "type": "bg", "bg": "loft" },
       { "type": "bgm", "track": "js_encounter" },
       {
-        "type": "say",
-        "text": "CAPÍTULO 2 — Conflitos de Especificidade"
+        "type": "titleCard",
+        "title": "Capítulo 2",
+        "subtitle": "Conflitos de Especificidade",
+        "duration": 2300
       },
+      { "type": "filter", "preset": "grayscale", "duration": 450 },
+      { "type": "overlay", "id": "dataRain", "action": "start" },
       {
         "type": "say",
         "text": "Jared Scott havia resmungado o caminho inteiro, mas, no fim das contas, não teve coragem de deixar dois forasteiros ingênuos perdidos na chuva de dados que começou a cair ao anoitecer. Agora, os três estavam dentro do apartamento dele."
@@ -54,6 +60,8 @@
         "expression": "feliz",
         "text": "(Caminhando pelo centro da sala, observando cada canto com os olhos brilhando de ideias) Mas é tão escuro! Parece um terminal vazio. Um pouco de luz quente aqui, uma almofada ali... ia deixar tudo muito mais acolhedor!"
       },
+      { "type": "fx", "effect": "flash", "duration": 420, "color": "rgba(251, 207, 232, 0.55)" },
+      { "type": "filter", "preset": "none", "duration": 700 },
       {
         "type": "say",
         "text": "Sem pedir permissão, Criss pegou uma manta colorida de sua mala e a jogou sobre o sofá preto de Jared Scott, mudando instantaneamente a atmosfera da sala."
@@ -70,6 +78,7 @@
         "expression": "feliz",
         "text": "(Sorrindo de forma doce e teimosa, cruzando os braços) Considere isso uma regra !important. Você precisa de um pouco de cor nessa vida, Jared."
       },
+      { "type": "camera", "zoom": 1.16, "focus": "right", "duration": 600 },
       {
         "type": "show",
         "char": "js",
@@ -77,10 +86,12 @@
         "expression": "corado",
         "anim": "fade"
       },
+      { "type": "wait", "ms": 700 },
       {
         "type": "say",
         "text": "Jared Scott abriu a boca para retrucar, pronto para disparar uma lógica implacável, mas travou ao ver o sorriso dela. O silêncio na sala durou três segundos eternos. As pontas das orelhas dele ficaram levemente avermelhadas sob o capuz."
       },
+      { "type": "camera", "reset": true, "duration": 550 },
       {
         "type": "say",
         "char": "html",
@@ -100,6 +111,8 @@
         "expression": "corado",
         "anim": "fade"
       },
+      { "type": "fx", "effect": "heartbeat", "duration": 780 },
+      { "type": "overlay", "id": "sparkles", "action": "start" },
       {
         "type": "say",
         "text": "Criss sentiu o coração dar um pequeno salto assíncrono no peito. Entre o abraço quente e constante de Heather Marshall e o cuidado silencioso e atrapalhado de Jared Scott, a cidade grande começava a parecer menos assustadora."
@@ -108,10 +121,16 @@
     ],
 
     "cap2_colapso": [
+      { "type": "overlay", "action": "clear" },
+      { "type": "filter", "preset": "none" },
+      { "type": "camera", "reset": true },
       { "type": "bg", "bg": "loft_alert" },
       { "type": "bgm", "track": "inspiring" },
       { "type": "sfx", "sfx": "serverRumble" },
       { "type": "sfx", "sfx": "systemAlert" },
+      { "type": "fx", "effect": "shake", "intensity": "strong", "duration": 650 },
+      { "type": "overlay", "id": "alertStrobe", "action": "start" },
+      { "type": "overlay", "id": "scanlines", "action": "start" },
       {
         "type": "show",
         "char": "html",
@@ -149,12 +168,14 @@
         "expression": "bravo",
         "text": "(Segurando a mesa para manter o equilíbrio enquanto o chão treme) As estruturas do prédio vão aguentar, mas a conexão externa está caindo!"
       },
+      { "type": "camera", "zoom": 1.16, "focus": "center", "duration": 550 },
       {
         "type": "say",
         "char": "css",
         "expression": "bravo",
         "text": "(Olhando para os dois rapazes, sentindo uma determinação inesperada tomar conta de sua confusão habitual) Digam o que eu preciso fazer. Se formos trabalhar juntos, ninguém aqui vai sair do ar hoje!"
       },
+      { "type": "camera", "reset": true, "duration": 500 },
       {
         "type": "choice",
         "prompt": "Qual posto Criss assume primeiro na contenção da queda do servidor?",
@@ -230,7 +251,7 @@
       },
       {
         "type": "say",
-        "text": "Fim do Capítulo 2 — Conflitos de Especificidade. (Continua no Capítulo 3...)"
+        "text": "Fim do Capítulo 2 — Conflitos de Especificidade. (Continua...)"
       }
     ]
   }

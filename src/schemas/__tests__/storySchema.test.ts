@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import rawAudio from "@/data/audio.json";
 import rawBackgrounds from "@/data/backgrounds.json";
 import rawCharacters from "@/data/characters.json";
+import rawCutscenes from "@/data/cutscenes.json";
 import rawMeta from "@/data/story/_meta.json";
 import { validateGameData } from "@/schemas/storySchema";
 
@@ -23,6 +24,7 @@ describe("Validador estrito de dados JSON (Zod)", () => {
       charactersFile: rawCharacters,
       backgroundsFile: rawBackgrounds,
       audioFile: rawAudio,
+      cutscenesFile: rawCutscenes,
       storyMeta: rawMeta,
       chapters
     });
@@ -39,6 +41,8 @@ describe("Validador estrito de dados JSON (Zod)", () => {
           { type: "bg", bg: "cenario_fantasma" },
           { type: "bgm", track: "musica_fantasma" },
           { type: "sfx", sfx: "efeito_fantasma" },
+          { type: "cutscene", id: "cutscene_fantasma" },
+          { type: "cg", id: "cg_fantasma" },
           { type: "show", char: "python", slot: "center" },
           { type: "say", char: "css", expression: "sonolenta", text: "Oi" },
           {
@@ -54,6 +58,7 @@ describe("Validador estrito de dados JSON (Zod)", () => {
       charactersFile: rawCharacters,
       backgroundsFile: rawBackgrounds,
       audioFile: rawAudio,
+      cutscenesFile: rawCutscenes,
       storyMeta: rawMeta,
       chapters: [{ sourceName: "broken.json", data: brokenChapter }]
     });
@@ -61,6 +66,8 @@ describe("Validador estrito de dados JSON (Zod)", () => {
     expect(report.errors.some((e) => e.includes("cenario_fantasma"))).toBe(true);
     expect(report.errors.some((e) => e.includes("musica_fantasma"))).toBe(true);
     expect(report.errors.some((e) => e.includes("efeito_fantasma"))).toBe(true);
+    expect(report.errors.some((e) => e.includes("cutscene_fantasma"))).toBe(true);
+    expect(report.errors.some((e) => e.includes("cg_fantasma"))).toBe(true);
     expect(report.errors.some((e) => e.includes("python"))).toBe(true);
     expect(report.errors.some((e) => e.includes("sonolenta"))).toBe(true);
     expect(report.errors.some((e) => e.includes("ruby"))).toBe(true);

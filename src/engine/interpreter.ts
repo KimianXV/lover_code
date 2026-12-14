@@ -4,6 +4,12 @@ import type {
   CharacterDefinition,
   ChoiceOption,
   CompareOp,
+  CutscenesCatalog,
+  FilterPreset,
+  FxEffectType,
+  FxIntensity,
+  OverlayAction,
+  OverlayId,
   SetDescriptor,
   SetOp,
   SlotId,
@@ -62,14 +68,54 @@ export interface SfxTriggerEvent {
   sfxId: string;
 }
 
+export interface FxTriggerEvent {
+  id: number;
+  effect: FxEffectType;
+  intensity: FxIntensity;
+  duration: number;
+  color?: string;
+}
+
+export interface FilterState {
+  preset: FilterPreset;
+  duration: number;
+}
+
+export interface CameraState {
+  zoom: number;
+  focus: SlotId;
+  panX: number;
+  panY: number;
+  duration: number;
+}
+
+export interface ActiveWaitState {
+  ms: number;
+}
+
+export interface ActiveTitleCardState {
+  title: string;
+  subtitle?: string;
+  duration: number;
+}
+
+export interface ActiveCgState {
+  id: string;
+  src: string;
+  title: string;
+  caption?: string;
+}
+
 export interface ExecutionFrame {
   frameId: string;
   commands: StoryCommand[];
   index: number;
 }
 
+export type EngineWaitingType = "say" | "choice" | "wait" | "titleCard" | "cutscene" | null;
+
 /**
- * Estado completo e 100% serializável do motor (pronto para Save/Load na Etapa 8).
+ * Estado completo e 100% serializável do motor (incluindo VFX, câmera, CGs e cutscenes).
  */
 export interface EngineState {
   currentScene: string | null;
@@ -78,11 +124,19 @@ export interface EngineState {
   background: string;
   characters: StageSlots;
   exitAnims: SlotExitAnims;
-  waitingType: "say" | "choice" | null;
+  waitingType: EngineWaitingType;
   dialogueLine: ActiveDialogueLine | null;
   choiceMenu: ActiveChoiceMenu | null;
+  activeWait: ActiveWaitState | null;
+  activeTitleCard: ActiveTitleCardState | null;
+  activeCutsceneId: string | null;
+  activeCg: ActiveCgState | null;
+  activeOverlays: OverlayId[];
+  activeFilter: FilterState;
+  camera: CameraState;
   affectionEvents: AffectionFeedbackEvent[];
   sfxEvents: SfxTriggerEvent[];
+  fxEvents: FxTriggerEvent[];
   bgmOverride: string | null;
   history: BacklogEntry[];
   lineCounter: number;
@@ -101,8 +155,47 @@ export const DEFAULT_EXIT_ANIMS: SlotExitAnims = {
   right: "fade"
 };
 
+export const DEFAULT_FILTER_STATE: FilterState = {
+  preset: "none",
+  duration: 400
+};
+
+export const DEFAULT_CAMERA_STATE: CameraState = {
+  zoom: 1,
+  focus: "center",
+  panX: 0,
+  panY: 0,
+  duration: 700
+};
+
 export function cloneSerializable<T>(value: T): T {
   return JSON.parse(JSON.stringify(value ?? {})) as T;
+}
+
+/**
+ * Garante retrocompatibilidade ao carregar saves antigos que ainda não tinham campos de VFX.
+ */
+export function normalizeEngineState(raw: EngineState): EngineState {
+  const cloned = cloneSerializable(raw);
+  return {
+    ...cloned,
+    characters: cloned.characters ?? { ...EMPTY_SLOTS },
+    exitAnims: cloned.exitAnims ?? { ...DEFAULT_EXIT_ANIMS },
+    activeWait: cloned.activeWait ?? null,
+    activeTitleCard: cloned.activeTitleCard ?? null,
+    activeCutsceneId: cloned.activeCutsceneId ?? null,
+    activeCg: cloned.activeCg ?? null,
+    activeOverlays: Array.isArray(cloned.activeOverlays) ? cloned.activeOverlays : [],
+    activeFilter: cloned.activeFilter ?? { ...DEFAULT_FILTER_STATE },
+    camera: cloned.camera ?? { ...DEFAULT_CAMERA_STATE },
+    affectionEvents: Array.isArray(cloned.affectionEvents) ? cloned.affectionEvents : [],
+    sfxEvents: Array.isArray(cloned.sfxEvents) ? cloned.sfxEvents : [],
+    fxEvents: Array.isArray(cloned.fxEvents) ? cloned.fxEvents : [],
+    bgmOverride: cloned.bgmOverride ?? null,
+    history: Array.isArray(cloned.history) ? cloned.history : [],
+    lineCounter: typeof cloned.lineCounter === "number" ? cloned.lineCounter : 0,
+    feedbackCounter: typeof cloned.feedbackCounter === "number" ? cloned.feedbackCounter : 0
+  };
 }
 
 export function readNestedVar(varsObj: Record<string, unknown>, path: string): unknown {
@@ -347,6 +440,48 @@ export function updateCharacterExpressionInState(
   return changed ? { ...state, characters: nextCharacters } : state;
 }
 
+export function applyOverlayActionToList(
+  current: OverlayId[],
+  action: OverlayAction,
+  id?: OverlayId
+): OverlayId[] {
+  if (action === "clear") {
+    return [];
+  }
+  if (!id) {
+    return current;
+  }
+  if (action === "start") {
+    return current.includes(id) ? current : [...current, id];
+  }
+  return current.filter((item) => item !== id);
+}
+
+export function triggerInstantFxOnState(
+  state: EngineState,
+  params: {
+    effect: FxEffectType;
+    intensity?: FxIntensity;
+    duration?: number;
+    color?: string;
+  }
+): EngineState {
+  const nextId = state.feedbackCounter + 1;
+  const event: FxTriggerEvent = {
+    id: nextId,
+    effect: params.effect,
+    intensity: params.intensity || "normal",
+    duration: params.duration ?? 560,
+    color: params.color
+  };
+
+  return {
+    ...state,
+    feedbackCounter: nextId,
+    fxEvents: [...(state.fxEvents || []), event].slice(-8)
+  };
+}
+
 const MAX_HISTORY_ENTRIES = 150;
 
 function popNextCommand(
@@ -380,12 +515,14 @@ function resolveSpeaker(
 }
 
 /**
- * Avança comandos instantâneos até atingir um `say`, `choice` ou o fim da cena.
+ * Avança comandos instantâneos até atingir um passo interativo/temporizado
+ * (`say`, `choice`, `wait`, `titleCard`, `cutscene`) ou o fim da cena.
  */
 export function runUntilInteractive(
   initialState: EngineState,
   storyData: StoryData,
-  charactersCatalog: Record<string, CharacterDefinition>
+  charactersCatalog: Record<string, CharacterDefinition>,
+  cutscenesCatalog?: CutscenesCatalog
 ): EngineState {
   let state: EngineState = {
     ...initialState,
@@ -393,8 +530,15 @@ export function runUntilInteractive(
     vars: cloneSerializable(initialState.vars),
     characters: { ...initialState.characters },
     exitAnims: { ...initialState.exitAnims },
+    activeOverlays: [...(initialState.activeOverlays || [])],
+    activeFilter: initialState.activeFilter
+      ? { ...initialState.activeFilter }
+      : { ...DEFAULT_FILTER_STATE },
+    camera: initialState.camera ? { ...initialState.camera } : { ...DEFAULT_CAMERA_STATE },
+    activeCg: initialState.activeCg ? { ...initialState.activeCg } : null,
     affectionEvents: [...initialState.affectionEvents],
     sfxEvents: [...(initialState.sfxEvents || [])],
+    fxEvents: [...(initialState.fxEvents || [])],
     bgmOverride: initialState.bgmOverride ?? null,
     history: [...(initialState.history || [])]
   };
@@ -433,6 +577,7 @@ export function runUntilInteractive(
         state.background = cmd.bg || cmd.value || "none";
         // Ao trocar de cenário sem um bgm explícito logo depois, libera para o padrão do cenário
         state.bgmOverride = null;
+        state.activeCg = null;
         break;
       }
 
@@ -446,6 +591,101 @@ export function runUntilInteractive(
         state.feedbackCounter = nextId;
         state.sfxEvents = [...state.sfxEvents, { id: nextId, sfxId: cmd.sfx }].slice(-8);
         break;
+      }
+
+      case "fx": {
+        state = triggerInstantFxOnState(state, {
+          effect: cmd.effect,
+          intensity: cmd.intensity,
+          duration: cmd.duration,
+          color: cmd.color
+        });
+        break;
+      }
+
+      case "overlay": {
+        state.activeOverlays = applyOverlayActionToList(
+          state.activeOverlays,
+          cmd.action,
+          cmd.id
+        );
+        break;
+      }
+
+      case "filter": {
+        state.activeFilter = {
+          preset: cmd.preset,
+          duration: cmd.duration ?? 400
+        };
+        break;
+      }
+
+      case "camera": {
+        if (cmd.reset) {
+          state.camera = {
+            ...DEFAULT_CAMERA_STATE,
+            duration: cmd.duration ?? DEFAULT_CAMERA_STATE.duration
+          };
+        } else {
+          state.camera = {
+            zoom: cmd.zoom ?? state.camera.zoom,
+            focus: cmd.focus ?? state.camera.focus,
+            panX: cmd.panX ?? state.camera.panX,
+            panY: cmd.panY ?? state.camera.panY,
+            duration: cmd.duration ?? 700
+          };
+        }
+        break;
+      }
+
+      case "cg": {
+        if (cmd.action === "hide" || !cmd.id) {
+          state.activeCg = null;
+        } else {
+          const cgEntry = cutscenesCatalog?.cgs[cmd.id];
+          const src = cgEntry ? cgEntry.src : cmd.id;
+          const title = cgEntry ? cgEntry.title : cmd.id;
+          state.activeCg = {
+            id: cmd.id,
+            src,
+            title,
+            caption: cmd.caption ? interpolateText(state.vars, cmd.caption) : undefined
+          };
+        }
+        break;
+      }
+
+      case "wait": {
+        state.waitingType = "wait";
+        state.choiceMenu = null;
+        state.activeWait = { ms: cmd.ms };
+        state.activeTitleCard = null;
+        state.activeCutsceneId = null;
+        return state;
+      }
+
+      case "titleCard": {
+        state.waitingType = "titleCard";
+        state.choiceMenu = null;
+        state.dialogueLine = null;
+        state.activeWait = null;
+        state.activeCutsceneId = null;
+        state.activeTitleCard = {
+          title: interpolateText(state.vars, cmd.title),
+          subtitle: cmd.subtitle ? interpolateText(state.vars, cmd.subtitle) : undefined,
+          duration: cmd.duration ?? 2500
+        };
+        return state;
+      }
+
+      case "cutscene": {
+        state.waitingType = "cutscene";
+        state.choiceMenu = null;
+        state.dialogueLine = null;
+        state.activeWait = null;
+        state.activeTitleCard = null;
+        state.activeCutsceneId = cmd.id;
+        return state;
       }
 
       case "show": {
@@ -533,6 +773,9 @@ export function runUntilInteractive(
         state.lineCounter = nextLineId;
         state.waitingType = "say";
         state.choiceMenu = null;
+        state.activeWait = null;
+        state.activeTitleCard = null;
+        state.activeCutsceneId = null;
         state.dialogueLine = {
           id: nextLineId,
           lineKey,
@@ -563,6 +806,9 @@ export function runUntilInteractive(
           break;
         }
         state.waitingType = "choice";
+        state.activeWait = null;
+        state.activeTitleCard = null;
+        state.activeCutsceneId = null;
         const prompt = cmd.prompt ? interpolateText(state.vars, cmd.prompt) : "";
         const options: ActiveChoiceOption[] = visibleOptions.map((opt, idx) => ({
           ...opt,
@@ -585,7 +831,8 @@ export function runUntilInteractive(
 export function createInitialEngineState(
   storyData: StoryData,
   charactersCatalog: Record<string, CharacterDefinition>,
-  startSceneOverride?: string
+  startSceneOverride?: string,
+  cutscenesCatalog?: CutscenesCatalog
 ): EngineState {
   const firstScene =
     startSceneOverride || storyData.startScene || Object.keys(storyData.scenes)[0] || null;
@@ -601,27 +848,59 @@ export function createInitialEngineState(
     waitingType: null,
     dialogueLine: null,
     choiceMenu: null,
+    activeWait: null,
+    activeTitleCard: null,
+    activeCutsceneId: null,
+    activeCg: null,
+    activeOverlays: [],
+    activeFilter: { ...DEFAULT_FILTER_STATE },
+    camera: { ...DEFAULT_CAMERA_STATE },
     affectionEvents: [],
     sfxEvents: [],
+    fxEvents: [],
     bgmOverride: null,
     history: [],
     lineCounter: 0,
     feedbackCounter: 0
   };
 
-  return runUntilInteractive(blankState, storyData, charactersCatalog);
+  return runUntilInteractive(blankState, storyData, charactersCatalog, cutscenesCatalog);
 }
 
 export function advanceEngineAfterSay(
   currentState: EngineState,
   storyData: StoryData,
-  charactersCatalog: Record<string, CharacterDefinition>
+  charactersCatalog: Record<string, CharacterDefinition>,
+  cutscenesCatalog?: CutscenesCatalog
 ): EngineState {
   if (currentState.waitingType !== "say") return currentState;
   return runUntilInteractive(
     { ...currentState, waitingType: null },
     storyData,
-    charactersCatalog
+    charactersCatalog,
+    cutscenesCatalog
+  );
+}
+
+export function advanceEngineAfterTimedStep(
+  currentState: EngineState,
+  expectedType: "wait" | "titleCard" | "cutscene",
+  storyData: StoryData,
+  charactersCatalog: Record<string, CharacterDefinition>,
+  cutscenesCatalog?: CutscenesCatalog
+): EngineState {
+  if (currentState.waitingType !== expectedType) return currentState;
+  return runUntilInteractive(
+    {
+      ...currentState,
+      waitingType: null,
+      activeWait: expectedType === "wait" ? null : currentState.activeWait,
+      activeTitleCard: expectedType === "titleCard" ? null : currentState.activeTitleCard,
+      activeCutsceneId: expectedType === "cutscene" ? null : currentState.activeCutsceneId
+    },
+    storyData,
+    charactersCatalog,
+    cutscenesCatalog
   );
 }
 
@@ -629,7 +908,8 @@ export function selectEngineChoice(
   currentState: EngineState,
   option: ActiveChoiceOption,
   storyData: StoryData,
-  charactersCatalog: Record<string, CharacterDefinition>
+  charactersCatalog: Record<string, CharacterDefinition>,
+  cutscenesCatalog?: CutscenesCatalog
 ): EngineState {
   if (currentState.waitingType !== "choice") return currentState;
 
@@ -709,7 +989,8 @@ export function selectEngineChoice(
           : currentState.affectionEvents
     },
     storyData,
-    charactersCatalog
+    charactersCatalog,
+    cutscenesCatalog
   );
 }
 
@@ -717,7 +998,8 @@ export function jumpEngineToScene(
   currentState: EngineState,
   sceneId: string,
   storyData: StoryData,
-  charactersCatalog: Record<string, CharacterDefinition>
+  charactersCatalog: Record<string, CharacterDefinition>,
+  cutscenesCatalog?: CutscenesCatalog
 ): EngineState {
   const targetCommands = storyData.scenes[sceneId];
   if (!targetCommands) {
@@ -731,9 +1013,17 @@ export function jumpEngineToScene(
       currentScene: sceneId,
       executionStack: [{ frameId: `scene:${sceneId}`, commands: targetCommands, index: 0 }],
       waitingType: null,
-      choiceMenu: null
+      choiceMenu: null,
+      activeWait: null,
+      activeTitleCard: null,
+      activeCutsceneId: null,
+      activeCg: null,
+      activeOverlays: [],
+      activeFilter: { ...DEFAULT_FILTER_STATE },
+      camera: { ...DEFAULT_CAMERA_STATE }
     },
     storyData,
-    charactersCatalog
+    charactersCatalog,
+    cutscenesCatalog
   );
 }

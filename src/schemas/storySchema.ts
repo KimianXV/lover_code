@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // ============================================================================
-// Primitivos e Catálogos (characters.json e backgrounds.json)
+// Primitivos e Catálogos (characters.json, backgrounds.json, audio.json, cutscenes.json)
 // ============================================================================
 export const SlotSchema = z.enum(["left", "center", "right"]);
 export type SlotId = z.infer<typeof SlotSchema>;
@@ -25,6 +25,59 @@ export const CompareOpSchema = z.enum([
   "falsy"
 ]);
 export type CompareOp = z.infer<typeof CompareOpSchema>;
+
+// Efeitos visuais instantâneos (Etapa 10.1)
+export const FX_EFFECTS_LIST = [
+  "shake",
+  "flash",
+  "heartbeat",
+  "glitch",
+  "blink",
+  "borderPulse"
+] as const;
+export const FxEffectSchema = z.enum(FX_EFFECTS_LIST);
+export type FxEffectType = z.infer<typeof FxEffectSchema>;
+
+export const FxIntensitySchema = z.enum(["soft", "normal", "strong"]);
+export type FxIntensity = z.infer<typeof FxIntensitySchema>;
+
+// Overlays atmosféricos persistentes (Etapa 10.1)
+export const OVERLAY_IDS_LIST = [
+  "geoShapes",
+  "goldenDust",
+  "dataRain",
+  "neonFlicker",
+  "alertStrobe",
+  "scanlines",
+  "sparkles"
+] as const;
+export const OverlayIdSchema = z.enum(OVERLAY_IDS_LIST);
+export type OverlayId = z.infer<typeof OverlayIdSchema>;
+
+export const OverlayActionSchema = z.enum(["start", "stop", "clear"]);
+export type OverlayAction = z.infer<typeof OverlayActionSchema>;
+
+// Filtros visuais persistentes (Etapa 10.1)
+export const FILTER_PRESETS_LIST = [
+  "none",
+  "dream",
+  "grayscale",
+  "freeze",
+  "warm",
+  "blur"
+] as const;
+export const FilterPresetSchema = z.enum(FILTER_PRESETS_LIST);
+export type FilterPreset = z.infer<typeof FilterPresetSchema>;
+
+export const KenBurnsSchema = z.enum([
+  "none",
+  "zoomIn",
+  "zoomOut",
+  "panRight",
+  "panLeft",
+  "panUp"
+]);
+export type KenBurnsEffect = z.infer<typeof KenBurnsSchema>;
 
 export const ExpressionDetailSchema = z.object({
   label: z.string().min(1),
@@ -73,6 +126,45 @@ export const AudioCatalogSchema = z.object({
   sceneBgmDefaults: z.record(z.string(), z.string()).optional()
 });
 export type AudioCatalog = z.infer<typeof AudioCatalogSchema>;
+
+// Catálogo de Cutscenes e CGs (Etapas 10.1 / 10.3)
+export const CgEntrySchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  description: z.string().optional(),
+  src: z.string().min(1)
+});
+export type CgEntry = z.infer<typeof CgEntrySchema>;
+
+export const CutsceneStepSchema = z.object({
+  image: z.string().min(1),
+  caption: z.string().optional(),
+  speaker: z.string().optional(),
+  duration: z.number().int().min(300).max(20000).optional(),
+  kenBurns: KenBurnsSchema.optional(),
+  fx: FxEffectSchema.optional(),
+  fxIntensity: FxIntensitySchema.optional(),
+  filter: FilterPresetSchema.optional(),
+  overlay: OverlayIdSchema.optional(),
+  bgm: z.string().min(1).optional(),
+  sfx: z.string().min(1).optional()
+});
+export type CutsceneStep = z.infer<typeof CutsceneStepSchema>;
+
+export const CutsceneDefinitionSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  skippable: z.boolean().optional(),
+  unlockCg: z.union([z.string().min(1), z.array(z.string().min(1))]).optional(),
+  steps: z.array(CutsceneStepSchema).min(1)
+});
+export type CutsceneDefinition = z.infer<typeof CutsceneDefinitionSchema>;
+
+export const CutscenesCatalogSchema = z.object({
+  cgs: z.record(z.string(), CgEntrySchema),
+  cutscenes: z.record(z.string(), CutsceneDefinitionSchema)
+});
+export type CutscenesCatalog = z.infer<typeof CutscenesCatalogSchema>;
 
 // ============================================================================
 // Comandos do Roteiro (StoryCommand recursivo)
@@ -186,6 +278,60 @@ export type StoryCommand =
       type: "sfx";
       sfx: string; // ID em audio.json.sfx
       _note?: string;
+    }
+  | {
+      type: "fx";
+      effect: FxEffectType;
+      intensity?: FxIntensity;
+      duration?: number;
+      color?: string;
+      _note?: string;
+    }
+  | {
+      type: "overlay";
+      id?: OverlayId;
+      action: OverlayAction;
+      _note?: string;
+    }
+  | {
+      type: "filter";
+      preset: FilterPreset;
+      duration?: number;
+      _note?: string;
+    }
+  | {
+      type: "camera";
+      zoom?: number;
+      focus?: SlotId;
+      panX?: number;
+      panY?: number;
+      duration?: number;
+      reset?: boolean;
+      _note?: string;
+    }
+  | {
+      type: "wait";
+      ms: number;
+      _note?: string;
+    }
+  | {
+      type: "titleCard";
+      title: string;
+      subtitle?: string;
+      duration?: number;
+      _note?: string;
+    }
+  | {
+      type: "cutscene";
+      id: string;
+      _note?: string;
+    }
+  | {
+      type: "cg";
+      id?: string;
+      action?: "show" | "hide";
+      caption?: string;
+      _note?: string;
     };
 
 export const ChoiceOptionSchema: z.ZodType<ChoiceOption> = z.lazy(() =>
@@ -284,6 +430,68 @@ export const StoryCommandSchema: z.ZodType<StoryCommand> = z.lazy(() =>
         type: z.literal("sfx"),
         sfx: z.string().min(1),
         _note: z.string().optional()
+      }),
+
+      z.object({
+        type: z.literal("fx"),
+        effect: FxEffectSchema,
+        intensity: FxIntensitySchema.optional(),
+        duration: z.number().int().min(80).max(10000).optional(),
+        color: z.string().min(1).optional(),
+        _note: z.string().optional()
+      }),
+
+      z.object({
+        type: z.literal("overlay"),
+        id: OverlayIdSchema.optional(),
+        action: OverlayActionSchema,
+        _note: z.string().optional()
+      }),
+
+      z.object({
+        type: z.literal("filter"),
+        preset: FilterPresetSchema,
+        duration: z.number().int().min(0).max(10000).optional(),
+        _note: z.string().optional()
+      }),
+
+      z.object({
+        type: z.literal("camera"),
+        zoom: z.number().min(0.8).max(2.2).optional(),
+        focus: SlotSchema.optional(),
+        panX: z.number().min(-35).max(35).optional(),
+        panY: z.number().min(-35).max(35).optional(),
+        duration: z.number().int().min(0).max(10000).optional(),
+        reset: z.boolean().optional(),
+        _note: z.string().optional()
+      }),
+
+      z.object({
+        type: z.literal("wait"),
+        ms: z.number().int().min(50).max(20000),
+        _note: z.string().optional()
+      }),
+
+      z.object({
+        type: z.literal("titleCard"),
+        title: z.string().min(1),
+        subtitle: z.string().optional(),
+        duration: z.number().int().min(500).max(15000).optional(),
+        _note: z.string().optional()
+      }),
+
+      z.object({
+        type: z.literal("cutscene"),
+        id: z.string().min(1),
+        _note: z.string().optional()
+      }),
+
+      z.object({
+        type: z.literal("cg"),
+        id: z.string().min(1).optional(),
+        action: z.enum(["show", "hide"]).optional(),
+        caption: z.string().optional(),
+        _note: z.string().optional()
       })
     ])
     .superRefine((cmd, ctx) => {
@@ -306,6 +514,16 @@ export const StoryCommandSchema: z.ZodType<StoryCommand> = z.lazy(() =>
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: "Comando 'if' exige 'var' ou 'condition.var'."
+        });
+      } else if (cmd.type === "overlay" && cmd.action !== "clear" && !cmd.id) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Comando 'overlay' com action 'start' ou 'stop' exige 'id'."
+        });
+      } else if (cmd.type === "cg" && cmd.action !== "hide" && !cmd.id) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Comando 'cg' exige 'id' (ou 'action: \"hide\"' para ocultar)."
         });
       }
     })
@@ -331,7 +549,7 @@ export interface StoryData {
 }
 
 // ============================================================================
-// Validador Estrito de Referências Cruzadas (Personagens, Expressões, Jumps, BGs)
+// Validador Estrito de Referências Cruzadas (Personagens, Expressões, Jumps, BGs, VFX, Cutscenes)
 // ============================================================================
 export interface ValidationResult {
   errors: string[];
@@ -368,6 +586,7 @@ export function validateGameData(params: {
   charactersFile: unknown;
   backgroundsFile: unknown;
   audioFile?: unknown;
+  cutscenesFile?: unknown;
   storyMeta: unknown;
   chapters: Array<{ sourceName: string; data: unknown }>;
 }): ValidationResult {
@@ -397,6 +616,54 @@ export function validateGameData(params: {
       });
     } else {
       parsedAudio = audioRes.data;
+    }
+  }
+
+  let parsedCutscenes: CutscenesCatalog | null = null;
+  if (params.cutscenesFile !== undefined) {
+    const csRes = CutscenesCatalogSchema.safeParse(params.cutscenesFile);
+    if (!csRes.success) {
+      csRes.error.issues.forEach((issue) => {
+        errors.push(`[cutscenes.json] ${issue.path.join(".")}: ${issue.message}`);
+      });
+    } else {
+      parsedCutscenes = csRes.data;
+      for (const [cgKey, cgDef] of Object.entries(parsedCutscenes.cgs)) {
+        if (cgKey !== cgDef.id) {
+          errors.push(
+            `[cutscenes.json] CG "${cgKey}" difere da propriedade interna id="${cgDef.id}".`
+          );
+        }
+      }
+      for (const [csKey, csDef] of Object.entries(parsedCutscenes.cutscenes)) {
+        if (csKey !== csDef.id) {
+          errors.push(
+            `[cutscenes.json] Cutscene "${csKey}" difere da propriedade interna id="${csDef.id}".`
+          );
+        }
+        if (csDef.unlockCg) {
+          const cgIds = Array.isArray(csDef.unlockCg) ? csDef.unlockCg : [csDef.unlockCg];
+          for (const targetCg of cgIds) {
+            if (!parsedCutscenes.cgs[targetCg]) {
+              errors.push(
+                `[cutscenes.json] Cutscene "${csKey}" referencia unlockCg inexistente "${targetCg}".`
+              );
+            }
+          }
+        }
+        csDef.steps.forEach((step, stepIdx) => {
+          if (step.bgm && parsedAudio && step.bgm !== "stop" && !parsedAudio.bgm[step.bgm]) {
+            errors.push(
+              `[cutscenes.json] Cutscene "${csKey}".steps[${stepIdx}] referencia bgm inexistente "${step.bgm}".`
+            );
+          }
+          if (step.sfx && parsedAudio && !parsedAudio.sfx[step.sfx]) {
+            errors.push(
+              `[cutscenes.json] Cutscene "${csKey}".steps[${stepIdx}] referencia sfx inexistente "${step.sfx}".`
+            );
+          }
+        });
+      }
     }
   }
 
@@ -645,9 +912,6 @@ export function validateGameData(params: {
           break;
         }
 
-        case "set":
-          break;
-
         case "bgm": {
           if (parsedAudio && cmd.track !== "stop" && !parsedAudio.bgm[cmd.track]) {
             errors.push(`${loc}: faixa bgm "${cmd.track}" não existe em audio.json.`);
@@ -661,6 +925,41 @@ export function validateGameData(params: {
           }
           break;
         }
+
+        case "titleCard": {
+          checkInterpolations(cmd.title, loc);
+          checkInterpolations(cmd.subtitle, loc);
+          break;
+        }
+
+        case "cutscene": {
+          if (parsedCutscenes && !parsedCutscenes.cutscenes[cmd.id]) {
+            errors.push(`${loc}: cutscene "${cmd.id}" não existe em cutscenes.json.`);
+          }
+          break;
+        }
+
+        case "cg": {
+          if (
+            cmd.action !== "hide" &&
+            cmd.id &&
+            !cmd.id.startsWith("/") &&
+            parsedCutscenes &&
+            !parsedCutscenes.cgs[cmd.id]
+          ) {
+            errors.push(`${loc}: CG "${cmd.id}" não existe em cutscenes.json.`);
+          }
+          checkInterpolations(cmd.caption, loc);
+          break;
+        }
+
+        case "set":
+        case "fx":
+        case "overlay":
+        case "filter":
+        case "camera":
+        case "wait":
+          break;
       }
     });
   };

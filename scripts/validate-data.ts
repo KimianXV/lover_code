@@ -16,11 +16,13 @@ function main(): void {
   const charactersPath = path.join(dataDir, "characters.json");
   const backgroundsPath = path.join(dataDir, "backgrounds.json");
   const audioPath = path.join(dataDir, "audio.json");
+  const cutscenesPath = path.join(dataDir, "cutscenes.json");
   const metaPath = path.join(storyDir, "_meta.json");
 
   const charactersFile = readJsonFile(charactersPath);
   const backgroundsFile = readJsonFile(backgroundsPath);
   const audioFile = readJsonFile(audioPath);
+  const cutscenesFile = readJsonFile(cutscenesPath);
   const storyMeta = readJsonFile(metaPath);
 
   const chapterFiles = fs
@@ -37,6 +39,7 @@ function main(): void {
     charactersFile,
     backgroundsFile,
     audioFile,
+    cutscenesFile,
     storyMeta,
     chapters
   });

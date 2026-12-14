@@ -1,4 +1,9 @@
-import { cloneSerializable, readNestedVar, type EngineState } from "./interpreter";
+import {
+  cloneSerializable,
+  normalizeEngineState,
+  readNestedVar,
+  type EngineState
+} from "./interpreter";
 
 export const SAVE_FORMAT_VERSION = 1;
 export const SAVE_SLOTS_COUNT = 4; // Slots manuais 1..4 ("3+ slots")
@@ -6,6 +11,7 @@ export const AUTOSAVE_SLOT_ID = 0;
 
 export const SAVE_SLOTS_STORAGE_KEY = "loverCode.saves.v1";
 export const READ_LINES_STORAGE_KEY = "loverCode.readLines.v1";
+export const UNLOCKED_CGS_STORAGE_KEY = "loverCode.unlockedCgs.v1";
 
 export interface SaveSlotRecord {
   saveVersion: number;
@@ -32,15 +38,25 @@ function getDefaultStorage(storage?: StorageLike): StorageLike | undefined {
 }
 
 export function buildSaveRecord(slotId: number, state: EngineState, now = new Date()): SaveSlotRecord {
-  const speaker =
-    state.waitingType === "choice"
-      ? "Escolha"
-      : state.dialogueLine?.speaker || "Narração";
+  let speaker = "Narração";
+  let rawText = "";
 
-  const rawText =
-    state.waitingType === "choice"
-      ? state.choiceMenu?.prompt || "Aguardando decisão..."
-      : state.dialogueLine?.text || "";
+  if (state.waitingType === "choice") {
+    speaker = "Escolha";
+    rawText = state.choiceMenu?.prompt || "Aguardando decisão...";
+  } else if (state.waitingType === "cutscene") {
+    speaker = "Cutscene";
+    rawText = state.activeCutsceneId || "Sequência cinematográfica";
+  } else if (state.waitingType === "titleCard") {
+    speaker = state.activeTitleCard?.title || "Capítulo";
+    rawText = state.activeTitleCard?.subtitle || "";
+  } else if (state.waitingType === "wait") {
+    speaker = "Cena";
+    rawText = state.dialogueLine?.text || "...";
+  } else {
+    speaker = state.dialogueLine?.speaker || "Narração";
+    rawText = state.dialogueLine?.text || "";
+  }
 
   const textPreview = rawText.length > 90 ? `${rawText.slice(0, 87)}...` : rawText;
 
@@ -85,7 +101,10 @@ export function loadAllSaves(storage?: StorageLike): SaveSlotsMap {
     const validMap: SaveSlotsMap = {};
     for (const [key, val] of Object.entries(parsed as Record<string, unknown>)) {
       if (isValidSaveRecord(val)) {
-        validMap[key] = val;
+        validMap[key] = {
+          ...val,
+          engineState: normalizeEngineState(val.engineState)
+        };
       }
     }
     return validMap;
@@ -173,6 +192,53 @@ export function saveReadLines(readSet: Set<string>, storage?: StorageLike): void
   } catch {
     // Ignora falhas de quota
   }
+}
+
+// ============================================================================
+// Rastreamento global de CGs desbloqueadas (independente dos slots de save)
+// ============================================================================
+export function loadUnlockedCgs(storage?: StorageLike): Set<string> {
+  const target = getDefaultStorage(storage);
+  if (!target) return new Set();
+
+  try {
+    const raw = target.getItem(UNLOCKED_CGS_STORAGE_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return new Set();
+    return new Set(parsed.filter((item): item is string => typeof item === "string"));
+  } catch {
+    return new Set();
+  }
+}
+
+export function unlockCgIds(
+  ids: string | string[],
+  storage?: StorageLike
+): Set<string> {
+  const current = loadUnlockedCgs(storage);
+  const list = Array.isArray(ids) ? ids : [ids];
+  let changed = false;
+
+  for (const id of list) {
+    if (id && !current.has(id)) {
+      current.add(id);
+      changed = true;
+    }
+  }
+
+  if (changed) {
+    const target = getDefaultStorage(storage);
+    if (target) {
+      try {
+        target.setItem(UNLOCKED_CGS_STORAGE_KEY, JSON.stringify([...current]));
+      } catch {
+        // Ignora falhas de quota
+      }
+    }
+  }
+
+  return current;
 }
 
 /**

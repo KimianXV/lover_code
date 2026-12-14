@@ -1,19 +1,35 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CHARACTERS_DATA } from "@/data";
-import type { AnimType, SetOp, SlotId, StoryData } from "@/schemas/storySchema";
+import { CHARACTERS_DATA, CUTSCENES_DATA } from "@/data";
+import type {
+  AnimType,
+  FilterPreset,
+  FxEffectType,
+  FxIntensity,
+  OverlayAction,
+  OverlayId,
+  SetOp,
+  SlotId,
+  StoryData
+} from "@/schemas/storySchema";
 import {
   advanceEngineAfterSay,
+  advanceEngineAfterTimedStep,
+  applyOverlayActionToList,
   clearCharactersFromState,
   cloneSerializable,
   createInitialEngineState,
+  DEFAULT_CAMERA_STATE,
   jumpEngineToScene,
+  normalizeEngineState,
   placeCharacterOnState,
   readNestedVar,
   removeCharacterFromState,
   selectEngineChoice,
+  triggerInstantFxOnState,
   updateCharacterExpressionInState,
   writeNestedVar,
   type ActiveChoiceOption,
+  type CameraState,
   type EngineState
 } from "./interpreter";
 
@@ -29,9 +45,16 @@ declare global {
       setCharacterExpression: (charId: string, expression?: string) => void;
       hideCharacter: (slotOrCharId: string, anim?: AnimType) => void;
       clearCharacters: (anim?: AnimType) => void;
+      triggerFx: (effect: FxEffectType, intensity?: FxIntensity, duration?: number) => void;
+      setOverlay: (action: OverlayAction, id?: OverlayId) => void;
+      setFilter: (preset: FilterPreset, duration?: number) => void;
+      setCamera: (patch: Partial<CameraState> & { reset?: boolean }) => void;
       getState: () => {
         background: string;
         characters: EngineState["characters"];
+        activeOverlays: OverlayId[];
+        activeFilter: EngineState["activeFilter"];
+        camera: CameraState;
       };
     };
     Engine?: {
@@ -49,7 +72,7 @@ declare global {
  */
 export function useStoryEngine(storyData: StoryData) {
   const [engineState, setEngineState] = useState<EngineState>(() =>
-    createInitialEngineState(storyData, CHARACTERS_DATA)
+    createInitialEngineState(storyData, CHARACTERS_DATA, undefined, CUTSCENES_DATA)
   );
 
   const stateRef = useRef<EngineState>(engineState);
@@ -86,30 +109,105 @@ export function useStoryEngine(storyData: StoryData) {
     setEngineState((prev) => clearCharactersFromState(prev, anim));
   }, []);
 
+  const triggerFx = useCallback(
+    (effect: FxEffectType, intensity: FxIntensity = "normal", duration?: number) => {
+      setEngineState((prev) =>
+        triggerInstantFxOnState(prev, {
+          effect,
+          intensity,
+          duration
+        })
+      );
+    },
+    []
+  );
+
+  const setOverlay = useCallback((action: OverlayAction, id?: OverlayId) => {
+    setEngineState((prev) => ({
+      ...prev,
+      activeOverlays: applyOverlayActionToList(prev.activeOverlays, action, id)
+    }));
+  }, []);
+
+  const setFilter = useCallback((preset: FilterPreset, duration = 400) => {
+    setEngineState((prev) => ({
+      ...prev,
+      activeFilter: { preset, duration }
+    }));
+  }, []);
+
+  const setCamera = useCallback((patch: Partial<CameraState> & { reset?: boolean }) => {
+    setEngineState((prev) => {
+      if (patch.reset) {
+        return {
+          ...prev,
+          camera: {
+            ...DEFAULT_CAMERA_STATE,
+            duration: patch.duration ?? DEFAULT_CAMERA_STATE.duration
+          }
+        };
+      }
+      return {
+        ...prev,
+        camera: {
+          zoom: patch.zoom ?? prev.camera.zoom,
+          focus: patch.focus ?? prev.camera.focus,
+          panX: patch.panX ?? prev.camera.panX,
+          panY: patch.panY ?? prev.camera.panY,
+          duration: patch.duration ?? 650
+        }
+      };
+    });
+  }, []);
+
   const advanceAfterLine = useCallback(() => {
-    setEngineState((prev) => advanceEngineAfterSay(prev, storyData, CHARACTERS_DATA));
+    setEngineState((prev) =>
+      advanceEngineAfterSay(prev, storyData, CHARACTERS_DATA, CUTSCENES_DATA)
+    );
+  }, [storyData]);
+
+  const advanceAfterWait = useCallback(() => {
+    setEngineState((prev) =>
+      advanceEngineAfterTimedStep(prev, "wait", storyData, CHARACTERS_DATA, CUTSCENES_DATA)
+    );
+  }, [storyData]);
+
+  const advanceAfterTitleCard = useCallback(() => {
+    setEngineState((prev) =>
+      advanceEngineAfterTimedStep(prev, "titleCard", storyData, CHARACTERS_DATA, CUTSCENES_DATA)
+    );
+  }, [storyData]);
+
+  const advanceAfterCutscene = useCallback(() => {
+    setEngineState((prev) =>
+      advanceEngineAfterTimedStep(prev, "cutscene", storyData, CHARACTERS_DATA, CUTSCENES_DATA)
+    );
   }, [storyData]);
 
   const selectChoice = useCallback(
     (option: ActiveChoiceOption) => {
-      setEngineState((prev) => selectEngineChoice(prev, option, storyData, CHARACTERS_DATA));
+      setEngineState((prev) =>
+        selectEngineChoice(prev, option, storyData, CHARACTERS_DATA, CUTSCENES_DATA)
+      );
     },
     [storyData]
   );
 
   const jumpToScene = useCallback(
     (sceneId: string) => {
-      setEngineState((prev) => jumpEngineToScene(prev, sceneId, storyData, CHARACTERS_DATA));
+      setEngineState((prev) =>
+        jumpEngineToScene(prev, sceneId, storyData, CHARACTERS_DATA, CUTSCENES_DATA)
+      );
     },
     [storyData]
   );
 
   const restartStory = useCallback(() => {
-    setEngineState(createInitialEngineState(storyData, CHARACTERS_DATA));
+    setEngineState(createInitialEngineState(storyData, CHARACTERS_DATA, undefined, CUTSCENES_DATA));
   }, [storyData]);
 
   const restoreState = useCallback((savedState: EngineState) => {
-    setEngineState(cloneSerializable(savedState));
+    setEngineState(normalizeEngineState(savedState));
   }, []);
 
   // Em modo dev, mantém window.Stage e window.Engine acessíveis no Console (F12)
@@ -122,9 +220,16 @@ export function useStoryEngine(storyData: StoryData) {
       setCharacterExpression,
       hideCharacter,
       clearCharacters,
+      triggerFx,
+      setOverlay,
+      setFilter,
+      setCamera,
       getState: () => ({
         background: stateRef.current.background,
-        characters: { ...stateRef.current.characters }
+        characters: { ...stateRef.current.characters },
+        activeOverlays: [...stateRef.current.activeOverlays],
+        activeFilter: { ...stateRef.current.activeFilter },
+        camera: { ...stateRef.current.camera }
       })
     };
 
@@ -147,6 +252,10 @@ export function useStoryEngine(storyData: StoryData) {
     setCharacterExpression,
     hideCharacter,
     clearCharacters,
+    triggerFx,
+    setOverlay,
+    setFilter,
+    setCamera,
     restartStory,
     jumpToScene
   ]);
@@ -154,14 +263,23 @@ export function useStoryEngine(storyData: StoryData) {
   return {
     engineState,
     currentScene: engineState.currentScene,
+    waitingType: engineState.waitingType,
     background: engineState.background,
     bgmOverride: engineState.bgmOverride,
     characters: engineState.characters,
     lastExitAnims: engineState.exitAnims,
     dialogueLine: engineState.dialogueLine,
     choiceMenu: engineState.choiceMenu,
+    activeWait: engineState.activeWait,
+    activeTitleCard: engineState.activeTitleCard,
+    activeCutsceneId: engineState.activeCutsceneId,
+    activeCg: engineState.activeCg,
+    activeOverlays: engineState.activeOverlays,
+    activeFilter: engineState.activeFilter,
+    camera: engineState.camera,
     affectionEvents: engineState.affectionEvents,
     sfxEvents: engineState.sfxEvents,
+    fxEvents: engineState.fxEvents,
     history: engineState.history,
     vars: engineState.vars,
     setBackground,
@@ -169,7 +287,14 @@ export function useStoryEngine(storyData: StoryData) {
     setCharacterExpression,
     hideCharacter,
     clearCharacters,
+    triggerFx,
+    setOverlay,
+    setFilter,
+    setCamera,
     advanceAfterLine,
+    advanceAfterWait,
+    advanceAfterTitleCard,
+    advanceAfterCutscene,
     selectChoice,
     restartStory,
     restoreState,

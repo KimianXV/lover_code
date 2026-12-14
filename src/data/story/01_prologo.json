@@ -3,16 +3,20 @@
   "title": "Prólogo — O Sonho em Cascata",
   "scenes": {
     "prologo_sonho": [
+      { "type": "overlay", "action": "clear" },
+      { "type": "filter", "preset": "none" },
+      { "type": "camera", "reset": true },
       { "type": "bg", "bg": "dream" },
       { "type": "bgm", "track": "dream" },
       {
-        "type": "say",
-        "text": "PRÓLOGO — O Sonho em Cascata"
+        "type": "titleCard",
+        "title": "Prólogo",
+        "subtitle": "O Sonho em Cascata",
+        "duration": 2300
       },
-      {
-        "type": "say",
-        "text": "No princípio, não havia chão, nem teto, nem gravidade. Apenas uma imensidão de possibilidades esperando para ganhar forma."
-      },
+      { "type": "cutscene", "id": "abertura_sonho" },
+      { "type": "filter", "preset": "dream", "duration": 600 },
+      { "type": "overlay", "id": "geoShapes", "action": "start" },
       {
         "type": "say",
         "text": "No centro desse turbilhão de paletas hexadecimais e fontes tipográficas voadoras, uma garota tentava desesperadamente segurar um chapéu que insistia em flutuar três pixels acima de sua cabeça."
@@ -45,11 +49,14 @@
         "expression": "surpreso",
         "text": "(Segurando os próprios cachos enquanto o chão muda de rosa-quartzo para azul-ciano) Espera, espera! Eu não declarei essa transição! Quem mexeu na minha folha de estilos?!"
       },
+      { "type": "fx", "effect": "glitch", "duration": 520 },
       {
         "type": "say",
         "text": "As nuvens ao redor dela começaram a se sobrepor de forma caótica. Uma escada surgiu à sua esquerda, mas desapareceu assim que ela tentou pisar, vítima de um posicionamento absoluto mal calculado. Ela fechou os olhos com força, esperando a queda—"
       },
       { "type": "sfx", "sfx": "woodKnock" },
+      { "type": "fx", "effect": "shake", "intensity": "normal", "duration": 550 },
+      { "type": "fx", "effect": "borderPulse", "duration": 680 },
       {
         "type": "say",
         "text": "TOC! TOC! TOC!"
@@ -63,10 +70,15 @@
 
     "prologo_despertar": [
       { "type": "hide", "all": true, "anim": "fade" },
+      { "type": "overlay", "action": "clear" },
+      { "type": "filter", "preset": "none" },
       { "type": "bg", "bg": "bedroom" },
       { "type": "bgm", "track": "html_css" },
       { "type": "sfx", "sfx": "woodKnock" },
-      { "type": "sfx", "sfx": "morningBirds" },
+      { "type": "cutscene", "id": "despertar_olhos" },
+      { "type": "fx", "effect": "blink", "duration": 800 },
+      { "type": "filter", "preset": "warm", "duration": 500 },
+      { "type": "overlay", "id": "goldenDust", "action": "start" },
       {
         "type": "show",
         "char": "css",
@@ -76,7 +88,7 @@
       },
       {
         "type": "say",
-        "text": "Criss abriu os olhos de repente, enroscada nos lençóis. O quarto simples, cheirando a lavanda e terra molhada, finalmente se estabilizou ao seu redor. Antes mesmo que ela pudesse alinhar seus pensamentos ao centro, a porta se escancarou."
+        "text": "Criss abriu os olhos de repente, enroscada nos lençóis. O quarto simples, cheirando a lavanda e terra molhada, finalmente se estabilizou ao seu redor."
       },
       {
         "type": "show",
@@ -97,7 +109,7 @@
         "type": "say",
         "char": "html",
         "expression": "feliz",
-        "text": "(Apoiado no batente, segurando uma cesta de pães quentes e sorrindo de orelha a orelha) Bom dia, Bela Adormecida! O sol já subiu faz tempo e você ainda está aí presa num loop de sono?"
+        "text": "(Segurando uma cesta de pães quentes e sorrindo de orelha a orelha) Bom dia, Bela Adormecida! O sol já subiu faz tempo e você ainda está aí presa num loop de sono?"
       },
       {
         "type": "say",
@@ -109,7 +121,7 @@
         "type": "say",
         "char": "html",
         "expression": "neutro",
-        "text": "(Ele entra no quarto e deposita a cesta na mesa, passando a mão gentilmente pelo topo da cabeça dela, bagunçando seus cabelos) É porque você fica tentando decorar o mundo inteiro antes mesmo de eu construir as paredes, bobinha. Sem mim para te dar o chão, você sai voando por aí."
+        "text": "(Ele deposita a cesta na mesa, passando a mão gentilmente pelo topo da cabeça dela, bagunçando seus cabelos) É porque você fica tentando decorar o mundo inteiro antes mesmo de eu construir as paredes, bobinha. Sem mim para te dar o chão, você sai voando por aí."
       },
       {
         "type": "show",
@@ -118,16 +130,21 @@
         "expression": "corado",
         "anim": "fade"
       },
+      { "type": "fx", "effect": "heartbeat", "duration": 750 },
+      { "type": "overlay", "id": "sparkles", "action": "start" },
       {
         "type": "say",
         "text": "Criss cora levemente, ajeitando a gola da camisa."
       },
+      { "type": "overlay", "id": "sparkles", "action": "stop" },
+      { "type": "camera", "zoom": 1.15, "focus": "left", "duration": 650 },
       {
         "type": "say",
         "char": "html",
         "expression": "feliz",
         "text": "(Os olhos dele brilham com uma empolgação contagiante) Mas hoje não é dia de ficar sonhando! Arruma suas malas, coloca suas melhores fontes e suas paletas favoritas. Nós finalmente conseguimos nossa passagem de deploy. Vamos sair de Localhost... vamos para a Cidade Grande!"
       },
+      { "type": "camera", "reset": true, "duration": 550 },
       {
         "type": "choice",
         "prompt": "Como Criss reage à notícia da partida para a Cidade Grande?",

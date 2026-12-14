@@ -1,17 +1,20 @@
 import rawAudio from "./audio.json";
 import rawBackgrounds from "./backgrounds.json";
 import rawCharacters from "./characters.json";
+import rawCutscenes from "./cutscenes.json";
 import rawMeta from "./story/_meta.json";
 import {
   AudioCatalogSchema,
   BackgroundsFileSchema,
   CharactersFileSchema,
+  CutscenesCatalogSchema,
   StoryChapterSchema,
   StoryMetaSchema,
   validateGameData,
   type AudioCatalog,
   type BackgroundsMap,
   type CharacterDefinition,
+  type CutscenesCatalog,
   type StoryCommand,
   type StoryData
 } from "@/schemas/storySchema";
@@ -24,6 +27,7 @@ const rawChapterModules = import.meta.glob("./story/[!_]*.json", {
 const parsedChars = CharactersFileSchema.parse(rawCharacters);
 const parsedBackgrounds = BackgroundsFileSchema.parse(rawBackgrounds);
 const parsedAudio = AudioCatalogSchema.parse(rawAudio);
+const parsedCutscenes = CutscenesCatalogSchema.parse(rawCutscenes);
 const parsedMeta = StoryMetaSchema.parse(rawMeta);
 
 const chapterEntries = Object.entries(rawChapterModules)
@@ -38,6 +42,7 @@ if (import.meta.env.DEV) {
     charactersFile: rawCharacters,
     backgroundsFile: rawBackgrounds,
     audioFile: rawAudio,
+    cutscenesFile: rawCutscenes,
     storyMeta: rawMeta,
     chapters: chapterEntries
   });
@@ -67,6 +72,7 @@ export const EXPRESSIONS_LIST: string[] = parsedChars.expressionsList;
 export const CHARACTERS_DATA: Record<string, CharacterDefinition> = parsedChars.characters;
 export const BACKGROUNDS: BackgroundsMap = parsedBackgrounds;
 export const AUDIO_DATA: AudioCatalog = parsedAudio;
+export const CUTSCENES_DATA: CutscenesCatalog = parsedCutscenes;
 
 export const STORY_DATA: StoryData = {
   startScene: parsedMeta.startScene,

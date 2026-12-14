@@ -1,0 +1,135 @@
+{
+  "cgs": {
+    "sonho_cascata": {
+      "id": "sonho_cascata",
+      "title": "O Sonho em Cascata",
+      "description": "Formas geométricas e código flutuando no vazio etéreo do sonho de Criss.",
+      "src": "/assets/cutscenes/dream_vortex.jpg"
+    },
+    "despertar_visao": {
+      "id": "despertar_visao",
+      "title": "Entre Pálpebras e Luz",
+      "description": "Criss despertando devagar no quarto aconchegante de Localhost.",
+      "src": "/assets/cutscenes/waking_eyes_1.jpg"
+    },
+    "despertar_heather": {
+      "id": "despertar_heather",
+      "title": "Bom Dia em Localhost",
+      "description": "A primeira visão de Criss ao abrir os olhos: Heather Marshall inclinado sobre ela.",
+      "src": "/assets/cutscenes/waking_eyes_2_html.jpg"
+    },
+    "chegada_webopolis": {
+      "id": "chegada_webopolis",
+      "title": "Deploy na Cidade Grande",
+      "description": "Heather Marshall e Criss caminhando lado a lado diante das avenidas de Webópolis.",
+      "src": "/assets/cutscenes/city_arrival_pair.jpg"
+    },
+    "esbarrao_jared": {
+      "id": "esbarrao_jared",
+      "title": "Exceção Não Tratada",
+      "description": "O instante exato em que Criss tropeça na calçada e esbarra em Jared Scott.",
+      "src": "/assets/cutscenes/bump_into_js.jpg"
+    }
+  },
+  "cutscenes": {
+    "abertura_sonho": {
+      "id": "abertura_sonho",
+      "title": "Prólogo — O Sonho em Cascata",
+      "skippable": true,
+      "unlockCg": "sonho_cascata",
+      "steps": [
+        {
+          "image": "/assets/cutscenes/dream_vortex.jpg",
+          "caption": "No princípio, não havia chão, nem teto, nem gravidade...",
+          "duration": 3600,
+          "kenBurns": "zoomIn",
+          "filter": "dream",
+          "overlay": "geoShapes",
+          "bgm": "dream"
+        },
+        {
+          "image": "/assets/cutscenes/dream_vortex.jpg",
+          "caption": "Apenas um turbilhão de código, formas flutuantes e possibilidades esperando ganhar estilo.",
+          "duration": 3800,
+          "kenBurns": "panRight",
+          "overlay": "sparkles"
+        }
+      ]
+    },
+    "despertar_olhos": {
+      "id": "despertar_olhos",
+      "title": "Despertar em Localhost",
+      "skippable": true,
+      "unlockCg": ["despertar_visao", "despertar_heather"],
+      "steps": [
+        {
+          "image": "/assets/cutscenes/waking_eyes_1.jpg",
+          "caption": "Criss abriu os olhos devagar, ainda zonza entre lençóis que cheiravam a lavanda...",
+          "duration": 3400,
+          "kenBurns": "zoomOut",
+          "fx": "blink",
+          "filter": "blur",
+          "bgm": "html_css",
+          "sfx": "morningBirds"
+        },
+        {
+          "image": "/assets/cutscenes/waking_eyes_2_html.jpg",
+          "caption": "E a primeira imagem a entrar em foco na luz da manhã foi Heather Marshall olhando para ela.",
+          "duration": 4000,
+          "kenBurns": "zoomIn",
+          "filter": "warm",
+          "overlay": "goldenDust"
+        }
+      ]
+    },
+    "chegada_cidade": {
+      "id": "chegada_cidade",
+      "title": "Chegada em Webópolis",
+      "skippable": true,
+      "unlockCg": "chegada_webopolis",
+      "steps": [
+        {
+          "image": "/assets/cutscenes/city_arrival_pair.jpg",
+          "caption": "Saindo da pacata Localhost, Heather Marshall e Criss pisaram juntos no servidor principal.",
+          "duration": 3600,
+          "kenBurns": "panUp",
+          "bgm": "city"
+        },
+        {
+          "image": "/assets/cutscenes/city_arrival_pair.jpg",
+          "caption": "Diante deles, as avenidas de múltiplas colunas de Webópolis pulsavam a mil por segundo.",
+          "duration": 3800,
+          "kenBurns": "zoomIn",
+          "overlay": "neonFlicker"
+        }
+      ]
+    },
+    "encontro_javascript": {
+      "id": "encontro_javascript",
+      "title": "Encontro com Jared Scott",
+      "skippable": true,
+      "unlockCg": "esbarrao_jared",
+      "steps": [
+        {
+          "image": "/assets/cutscenes/bump_into_js.jpg",
+          "caption": "Empurrada pelo fluxo da calçada, Criss tropeçou e esbarrou direto em um rapaz de moletom preto—",
+          "duration": 3300,
+          "kenBurns": "zoomIn",
+          "fx": "shake",
+          "fxIntensity": "strong",
+          "sfx": "cupDrop"
+        },
+        {
+          "image": "/assets/cutscenes/bump_into_js.jpg",
+          "caption": "O café expresso espirrou. Por um milissegundo, o tempo inteiro na praça pareceu congelar.",
+          "duration": 3800,
+          "kenBurns": "none",
+          "fx": "flash",
+          "filter": "freeze",
+          "bgm": "js_encounter",
+          "sfx": "systemAlert"
+        }
+      ]
+    }
+  }
+}

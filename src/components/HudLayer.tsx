@@ -1,12 +1,25 @@
 import { useState, type CSSProperties, type MouseEvent } from "react";
 import { BACKGROUNDS, CHARACTERS_DATA, EXPRESSIONS_LIST, STORY_DATA } from "@/data";
-import { readNestedVar, type StageSlots } from "@/engine/interpreter";
-import type { AnimType, SlotId } from "@/schemas/storySchema";
+import { readNestedVar, type CameraState, type FilterState, type StageSlots } from "@/engine/interpreter";
+import {
+  FILTER_PRESETS_LIST,
+  FX_EFFECTS_LIST,
+  OVERLAY_IDS_LIST,
+  type AnimType,
+  type FilterPreset,
+  type FxEffectType,
+  type OverlayAction,
+  type OverlayId,
+  type SlotId
+} from "@/schemas/storySchema";
 
 interface HudLayerProps {
   currentScene: string | null;
   vars: Record<string, unknown>;
   characters: StageSlots;
+  activeOverlays: OverlayId[];
+  activeFilter: FilterState;
+  camera: CameraState;
   isMuted: boolean;
   onToggleMute: () => void;
   onOpenPause: () => void;
@@ -21,6 +34,10 @@ interface HudLayerProps {
   onHideCharacter: (slot: SlotId, anim?: AnimType) => void;
   onSetExpression: (charId: string, expr: string) => void;
   onClearCharacters: (anim?: AnimType) => void;
+  onTriggerFx: (effect: FxEffectType) => void;
+  onSetOverlay: (action: OverlayAction, id?: OverlayId) => void;
+  onSetFilter: (preset: FilterPreset) => void;
+  onSetCamera: (patch: Partial<CameraState> & { reset?: boolean }) => void;
 }
 
 const ROMANCE_TARGETS = ["html", "js"] as const;
@@ -29,6 +46,9 @@ export default function HudLayer({
   currentScene,
   vars,
   characters,
+  activeOverlays,
+  activeFilter,
+  camera,
   isMuted,
   onToggleMute,
   onOpenPause,
@@ -38,7 +58,11 @@ export default function HudLayer({
   onShowCharacter,
   onHideCharacter,
   onSetExpression,
-  onClearCharacters
+  onClearCharacters,
+  onTriggerFx,
+  onSetOverlay,
+  onSetFilter,
+  onSetCamera
 }: HudLayerProps) {
   const [debugOpen, setDebugOpen] = useState(false);
   const [selectedAnim, setSelectedAnim] = useState<AnimType>("fade");
@@ -68,6 +92,12 @@ export default function HudLayer({
         onSetExpression(active.id, expr);
       }
     });
+  };
+
+  const handleToggleOverlay = (e: MouseEvent<HTMLButtonElement>, id: OverlayId) => {
+    e.currentTarget.blur();
+    const isActive = activeOverlays.includes(id);
+    onSetOverlay(isActive ? "stop" : "start", id);
   };
 
   return (
@@ -250,6 +280,89 @@ export default function HudLayer({
               }}
             >
               Limpar
+            </button>
+          </div>
+
+          <div className="debug-row">
+            <span className="debug-label">FX:</span>
+            {FX_EFFECTS_LIST.map((fx) => (
+              <button
+                key={fx}
+                type="button"
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  onTriggerFx(fx);
+                }}
+              >
+                {fx}
+              </button>
+            ))}
+          </div>
+
+          <div className="debug-row">
+            <span className="debug-label">Overlay:</span>
+            {OVERLAY_IDS_LIST.map((ov) => (
+              <button
+                key={ov}
+                type="button"
+                className={activeOverlays.includes(ov) ? "is-active" : ""}
+                onClick={(e) => handleToggleOverlay(e, ov)}
+              >
+                {ov}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                onSetOverlay("clear");
+              }}
+            >
+              Limpar
+            </button>
+          </div>
+
+          <div className="debug-row">
+            <span className="debug-label">Filtro:</span>
+            {FILTER_PRESETS_LIST.map((flt) => (
+              <button
+                key={flt}
+                type="button"
+                className={activeFilter.preset === flt ? "is-active" : ""}
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  onSetFilter(flt);
+                }}
+              >
+                {flt}
+              </button>
+            ))}
+          </div>
+
+          <div className="debug-row">
+            <span className="debug-label">Câmera:</span>
+            {(["left", "center", "right"] as const).map((focus) => (
+              <button
+                key={focus}
+                type="button"
+                className={camera.zoom > 1 && camera.focus === focus ? "is-active" : ""}
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  onSetCamera({ zoom: 1.24, focus, panX: 0, panY: 0 });
+                }}
+              >
+                Zoom {focus}
+              </button>
+            ))}
+            <button
+              type="button"
+              className={camera.zoom === 1 ? "is-active" : ""}
+              onClick={(e) => {
+                e.currentTarget.blur();
+                onSetCamera({ reset: true });
+              }}
+            >
+              Reset
             </button>
           </div>
 

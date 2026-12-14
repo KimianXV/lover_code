@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { CHARACTERS_DATA } from "@/data";
+import { CHARACTERS_DATA, CUTSCENES_DATA } from "@/data";
 import {
   advanceEngineAfterSay,
+  advanceEngineAfterTimedStep,
   createInitialEngineState,
   readNestedVar,
   selectEngineChoice
@@ -139,5 +140,68 @@ describe("Interpretador puro da Engine e Sistema de Afeição", () => {
     const restored = JSON.parse(serialized);
 
     expect(restored).toEqual(state);
+  });
+
+  it("processa VFX (fx, overlay, filter, camera), wait, titleCard e cutscene preservando estado no Save/Load", () => {
+    const vfxStory: StoryData = {
+      startScene: "vfx_cena",
+      initialVars: {},
+      scenes: {
+        vfx_cena: [
+          { type: "bg", bg: "dream" },
+          { type: "filter", preset: "dream", duration: 500 },
+          { type: "overlay", id: "geoShapes", action: "start" },
+          { type: "camera", zoom: 1.2, focus: "right", duration: 600 },
+          { type: "fx", effect: "shake", intensity: "strong", duration: 550 },
+          { type: "titleCard", title: "Prólogo", subtitle: "Sonho", duration: 1500 },
+          { type: "cutscene", id: "abertura_sonho" },
+          { type: "wait", ms: 400 },
+          { type: "cg", id: "sonho_cascata" },
+          { type: "say", char: "css", text: "Cena com efeitos ativos!" }
+        ]
+      }
+    };
+
+    let state = createInitialEngineState(vfxStory, CHARACTERS_DATA, undefined, CUTSCENES_DATA);
+    expect(state.activeFilter.preset).toBe("dream");
+    expect(state.activeOverlays).toEqual(["geoShapes"]);
+    expect(state.camera.zoom).toBe(1.2);
+    expect(state.camera.focus).toBe("right");
+    expect(state.fxEvents).toHaveLength(1);
+    expect(state.fxEvents[0].effect).toBe("shake");
+    expect(state.waitingType).toBe("titleCard");
+    expect(state.activeTitleCard?.title).toBe("Prólogo");
+
+    state = advanceEngineAfterTimedStep(
+      state,
+      "titleCard",
+      vfxStory,
+      CHARACTERS_DATA,
+      CUTSCENES_DATA
+    );
+    expect(state.waitingType).toBe("cutscene");
+    expect(state.activeCutsceneId).toBe("abertura_sonho");
+
+    state = advanceEngineAfterTimedStep(
+      state,
+      "cutscene",
+      vfxStory,
+      CHARACTERS_DATA,
+      CUTSCENES_DATA
+    );
+    expect(state.waitingType).toBe("wait");
+    expect(state.activeWait?.ms).toBe(400);
+
+    state = advanceEngineAfterTimedStep(state, "wait", vfxStory, CHARACTERS_DATA, CUTSCENES_DATA);
+    expect(state.waitingType).toBe("say");
+    expect(state.activeCg?.id).toBe("sonho_cascata");
+    expect(state.activeCg?.src).toBe("/assets/cutscenes/dream_vortex.jpg");
+
+    // Verifica serialização completa de overlays, filtro, câmera e CG ativa
+    const restored = JSON.parse(JSON.stringify(state));
+    expect(restored.activeOverlays).toEqual(["geoShapes"]);
+    expect(restored.activeFilter.preset).toBe("dream");
+    expect(restored.camera.zoom).toBe(1.2);
+    expect(restored.activeCg.id).toBe("sonho_cascata");
   });
 });

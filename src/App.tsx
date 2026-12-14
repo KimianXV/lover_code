@@ -1,19 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import AffectionFeedback from "@/components/AffectionFeedback";
 import BackgroundLayer from "@/components/BackgroundLayer";
 import BacklogModal from "@/components/BacklogModal";
+import CgLayer from "@/components/CgLayer";
 import CharacterLayer from "@/components/CharacterLayer";
 import ChoiceOverlay from "@/components/ChoiceOverlay";
 import CreditsModal from "@/components/CreditsModal";
+import CutscenePlayer from "@/components/CutscenePlayer";
 import DialogueBox, { type DialogueBoxHandle } from "@/components/DialogueBox";
+import EffectsLayer from "@/components/EffectsLayer";
 import HudLayer from "@/components/HudLayer";
 import PauseModal from "@/components/PauseModal";
 import SaveLoadModal from "@/components/SaveLoadModal";
 import SettingsModal from "@/components/SettingsModal";
+import TitleCardOverlay from "@/components/TitleCardOverlay";
 import TitleScreen from "@/components/TitleScreen";
 import { AUDIO_DATA, STORY_DATA } from "@/data";
 import { AudioManager, resolveActiveBgmTrack } from "@/engine/audioManager";
-import type { ActiveChoiceOption } from "@/engine/interpreter";
+import type { ActiveChoiceOption, FxTriggerEvent } from "@/engine/interpreter";
 import {
   AUTOSAVE_SLOT_ID,
   deleteSaveSlot,
@@ -22,6 +26,7 @@ import {
   loadReadLines,
   saveReadLines,
   saveToSlot,
+  unlockCgIds,
   type SaveSlotsMap
 } from "@/engine/saveSystem";
 import {
@@ -42,14 +47,23 @@ export default function App() {
   const {
     engineState,
     currentScene,
+    waitingType,
     background,
     bgmOverride,
     characters,
     lastExitAnims,
     dialogueLine,
     choiceMenu,
+    activeWait,
+    activeTitleCard,
+    activeCutsceneId,
+    activeCg,
+    activeOverlays,
+    activeFilter,
+    camera,
     affectionEvents,
     sfxEvents,
+    fxEvents,
     history,
     vars,
     setBackground,
@@ -57,7 +71,14 @@ export default function App() {
     setCharacterExpression,
     hideCharacter,
     clearCharacters,
+    triggerFx,
+    setOverlay,
+    setFilter,
+    setCamera,
     advanceAfterLine,
+    advanceAfterWait,
+    advanceAfterTitleCard,
+    advanceAfterCutscene,
     selectChoice,
     restartStory,
     restoreState,
@@ -76,10 +97,12 @@ export default function App() {
   const [autoMode, setAutoMode] = useState(false);
   const [skipMode, setSkipMode] = useState(false);
   const [systemToast, setSystemToast] = useState<string | null>(null);
+  const [activeFx, setActiveFx] = useState<FxTriggerEvent | null>(null);
 
   const dialogueRef = useRef<DialogueBoxHandle | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const fxTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const audioManagerRef = useRef<AudioManager | null>(null);
 
   const lastAffectionAudioIdRef = useRef<number>(
@@ -87,6 +110,9 @@ export default function App() {
   );
   const lastSfxEventIdRef = useRef<number>(
     sfxEvents.length > 0 ? sfxEvents[sfxEvents.length - 1].id : 0
+  );
+  const lastFxEventIdRef = useRef<number>(
+    fxEvents.length > 0 ? fxEvents[fxEvents.length - 1].id : 0
   );
 
   // Inicializa o gerenciador de áudio uma única vez
@@ -145,8 +171,59 @@ export default function App() {
     }
   }, [sfxEvents]);
 
+  // Reproduz efeitos visuais instantâneos (`{ "type": "fx" }`) durante a partida
+  useEffect(() => {
+    if (fxEvents.length === 0) {
+      lastFxEventIdRef.current = 0;
+      return;
+    }
+    const fresh = fxEvents.filter((ev) => ev.id > lastFxEventIdRef.current);
+    if (fresh.length === 0) return;
+    const latest = fresh[fresh.length - 1];
+    lastFxEventIdRef.current = latest.id;
+
+    if (screen !== "playing") return;
+
+    setActiveFx(latest);
+    if (fxTimerRef.current) clearTimeout(fxTimerRef.current);
+    fxTimerRef.current = setTimeout(() => {
+      setActiveFx((curr) => (curr?.id === latest.id ? null : curr));
+    }, latest.duration + 40);
+  }, [fxEvents, screen]);
+
+  // Desbloqueia CG permanentemente quando exibida em cena
+  useEffect(() => {
+    if (screen === "playing" && activeCg?.id && !activeCg.id.startsWith("/")) {
+      unlockCgIds(activeCg.id);
+    }
+  }, [screen, activeCg]);
+
+  // Processa pausas dramáticas (`{ "type": "wait", "ms": ... }`)
+  useEffect(() => {
+    if (screen !== "playing" || activeModal !== null || waitingType !== "wait" || !activeWait) {
+      return undefined;
+    }
+    const delayMs = skipMode ? 50 : activeWait.ms;
+    const timer = setTimeout(() => {
+      advanceAfterWait();
+    }, delayMs);
+    return () => clearTimeout(timer);
+  }, [screen, activeModal, waitingType, activeWait, skipMode, advanceAfterWait]);
+
   const playUiClick = useCallback(() => {
     audioManagerRef.current?.playSfx("click");
+  }, []);
+
+  const handleCutscenePlayBgm = useCallback((trackId: string) => {
+    audioManagerRef.current?.playBgm(trackId, 600);
+  }, []);
+
+  const handleCutscenePlaySfx = useCallback((sfxId: string) => {
+    audioManagerRef.current?.playSfx(sfxId);
+  }, []);
+
+  const handleUnlockCg = useCallback((ids: string | string[]) => {
+    unlockCgIds(ids);
   }, []);
 
   const showNotice = useCallback((msg: string) => {
@@ -170,6 +247,7 @@ export default function App() {
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
       if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+      if (fxTimerRef.current) clearTimeout(fxTimerRef.current);
     };
   }, []);
 
@@ -235,7 +313,7 @@ export default function App() {
 
   const handleToggleSkip = useCallback(() => {
     playUiClick();
-    if (!skipMode && dialogueLine && !readLines.has(dialogueLine.lineKey)) {
+    if (!skipMode && waitingType === "say" && dialogueLine && !readLines.has(dialogueLine.lineKey)) {
       showNotice("Apenas falas já lidas podem ser puladas.");
       return;
     }
@@ -244,7 +322,7 @@ export default function App() {
       if (next) setAutoMode(false);
       return next;
     });
-  }, [playUiClick, skipMode, dialogueLine, readLines, showNotice]);
+  }, [playUiClick, skipMode, waitingType, dialogueLine, readLines, showNotice]);
 
   const handleStopSkipUnread = useCallback(() => {
     setSkipMode(false);
@@ -369,13 +447,18 @@ export default function App() {
 
   const handleStageAdvance = useCallback(() => {
     if (screen !== "playing" || activeModal !== null || choiceMenu) return;
+    if (waitingType === "cutscene" || waitingType === "titleCard") return;
+    if (waitingType === "wait") {
+      advanceAfterWait();
+      return;
+    }
     if (skipMode) {
       setSkipMode(false);
       return;
     }
     playUiClick();
     dialogueRef.current?.triggerAdvanceOrComplete();
-  }, [screen, activeModal, choiceMenu, skipMode, playUiClick]);
+  }, [screen, activeModal, choiceMenu, waitingType, skipMode, playUiClick, advanceAfterWait]);
 
   // Atalhos globais de teclado
   useEffect(() => {
@@ -416,6 +499,7 @@ export default function App() {
       }
 
       if (screen !== "playing" || activeModal !== null) return;
+      if (waitingType === "cutscene") return;
 
       if (!choiceMenu && !isControlFocused) {
         if (event.code === "KeyH") {
@@ -439,6 +523,14 @@ export default function App() {
       if (event.code !== "Space" && event.code !== "Enter") return;
 
       event.preventDefault();
+      if (waitingType === "titleCard") {
+        advanceAfterTitleCard();
+        return;
+      }
+      if (waitingType === "wait") {
+        advanceAfterWait();
+        return;
+      }
       if (skipMode) {
         setSkipMode(false);
         return;
@@ -453,19 +545,42 @@ export default function App() {
     screen,
     activeModal,
     choiceMenu,
+    waitingType,
     skipMode,
     autoMode,
     playUiClick,
     closeSubModal,
     openModalFrom,
     handleToggleAuto,
-    handleToggleSkip
+    handleToggleSkip,
+    advanceAfterTitleCard,
+    advanceAfterWait
   ]);
 
   const typingSpeedMs = textSpeedToMs(settings.textSpeed);
   const hasSavedGame = Object.keys(savesMap).length > 0;
   const isCurrentLineRead = Boolean(dialogueLine && readLines.has(dialogueLine.lineKey));
-  const isDialogueBlocked = Boolean(choiceMenu || activeModal !== null || screen !== "playing");
+  const isDialogueBlocked = Boolean(
+    choiceMenu ||
+      activeModal !== null ||
+      screen !== "playing" ||
+      waitingType === "cutscene" ||
+      waitingType === "titleCard" ||
+      waitingType === "wait"
+  );
+
+  const originX = camera.focus === "left" ? "24%" : camera.focus === "right" ? "76%" : "50%";
+  const cameraRigStyle = {
+    "--cam-zoom": camera.zoom,
+    "--cam-pan-x": `${camera.panX}%`,
+    "--cam-pan-y": `${camera.panY}%`,
+    "--cam-origin-x": originX,
+    "--cam-duration": `${camera.duration}ms`,
+    "--filter-duration": `${activeFilter.duration}ms`
+  } as CSSProperties;
+
+  const stageShakeClass =
+    activeFx?.effect === "shake" ? `is-shaking-${activeFx.intensity}` : "";
 
   return (
     <div id="app">
@@ -490,30 +605,48 @@ export default function App() {
           />
         ) : (
           <>
-            <BackgroundLayer background={background} />
+            <div
+              className={`stage-camera-rig ${stageShakeClass}`.trim()}
+              data-filter={activeFilter.preset}
+              style={cameraRigStyle}
+            >
+              <BackgroundLayer background={background} />
 
-            <CharacterLayer
-              characters={characters}
-              lastExitAnims={lastExitAnims}
-              activeSpeakerId={dialogueLine?.charKey || ""}
+              <EffectsLayer position="back" activeOverlays={activeOverlays} />
+
+              <CharacterLayer
+                characters={characters}
+                lastExitAnims={lastExitAnims}
+                activeSpeakerId={dialogueLine?.charKey || ""}
+              />
+
+              <CgLayer activeCg={activeCg} />
+            </div>
+
+            <EffectsLayer
+              position="front"
+              activeOverlays={activeOverlays}
+              activeFx={activeFx}
             />
 
-            <DialogueBox
-              ref={dialogueRef}
-              line={dialogueLine}
-              typingSpeedMs={typingSpeedMs}
-              autoMode={autoMode}
-              skipMode={skipMode}
-              isCurrentLineRead={isCurrentLineRead}
-              isPausedOrBlocked={isDialogueBlocked}
-              onAdvance={handleAdvanceDialogue}
-              onToggleAuto={handleToggleAuto}
-              onToggleSkip={handleToggleSkip}
-              onStopSkipUnread={handleStopSkipUnread}
-              onOpenBacklog={() => openModalFrom("backlog", "playing")}
-              onOpenSave={() => openModalFrom("save", "playing")}
-              onOpenLoad={() => openModalFrom("load", "playing")}
-            />
+            {waitingType !== "cutscene" && waitingType !== "titleCard" && (
+              <DialogueBox
+                ref={dialogueRef}
+                line={dialogueLine}
+                typingSpeedMs={typingSpeedMs}
+                autoMode={autoMode}
+                skipMode={skipMode}
+                isCurrentLineRead={isCurrentLineRead}
+                isPausedOrBlocked={isDialogueBlocked}
+                onAdvance={handleAdvanceDialogue}
+                onToggleAuto={handleToggleAuto}
+                onToggleSkip={handleToggleSkip}
+                onStopSkipUnread={handleStopSkipUnread}
+                onOpenBacklog={() => openModalFrom("backlog", "playing")}
+                onOpenSave={() => openModalFrom("save", "playing")}
+                onOpenLoad={() => openModalFrom("load", "playing")}
+              />
+            )}
 
             <ChoiceOverlay
               choiceMenu={choiceMenu}
@@ -523,10 +656,34 @@ export default function App() {
 
             <AffectionFeedback events={affectionEvents} characters={characters} />
 
+            {waitingType === "titleCard" && (
+              <TitleCardOverlay
+                titleCard={activeTitleCard}
+                skipMode={skipMode}
+                isPaused={activeModal !== null}
+                onComplete={advanceAfterTitleCard}
+              />
+            )}
+
+            {waitingType === "cutscene" && (
+              <CutscenePlayer
+                cutsceneId={activeCutsceneId}
+                skipMode={skipMode}
+                isPaused={activeModal !== null}
+                onPlayBgm={handleCutscenePlayBgm}
+                onPlaySfx={handleCutscenePlaySfx}
+                onUnlockCg={handleUnlockCg}
+                onComplete={advanceAfterCutscene}
+              />
+            )}
+
             <HudLayer
               currentScene={currentScene}
               vars={vars}
               characters={characters}
+              activeOverlays={activeOverlays}
+              activeFilter={activeFilter}
+              camera={camera}
               isMuted={isMuted}
               onToggleMute={handleToggleMute}
               onOpenPause={() => {
@@ -545,6 +702,10 @@ export default function App() {
               onHideCharacter={hideCharacter}
               onSetExpression={setCharacterExpression}
               onClearCharacters={clearCharacters}
+              onTriggerFx={(fx) => triggerFx(fx)}
+              onSetOverlay={setOverlay}
+              onSetFilter={(preset) => setFilter(preset)}
+              onSetCamera={setCamera}
             />
           </>
         )}
