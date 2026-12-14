@@ -1,0 +1,235 @@
+{
+  "chapterId": "03_capitulo2",
+  "title": "Capítulo 2 — Conflitos de Especificidade",
+  "scenes": {
+    "cap2_loft": [
+      { "type": "hide", "all": true, "anim": "fade" },
+      { "type": "bg", "bg": "loft" },
+      {
+        "type": "say",
+        "text": "CAPÍTULO 2 — Conflitos de Especificidade"
+      },
+      {
+        "type": "say",
+        "text": "JavaScript havia resmungado o caminho inteiro, mas, no fim das contas, não teve coragem de deixar dois forasteiros ingênuos perdidos na chuva de dados que começou a cair ao anoitecer. Agora, os três estavam dentro do apartamento dele."
+      },
+      {
+        "type": "show",
+        "char": "html",
+        "slot": "left",
+        "expression": "neutro",
+        "anim": "slide"
+      },
+      {
+        "type": "show",
+        "char": "css",
+        "slot": "center",
+        "expression": "neutro",
+        "anim": "fade"
+      },
+      {
+        "type": "show",
+        "char": "js",
+        "slot": "right",
+        "expression": "neutro",
+        "anim": "slide"
+      },
+      {
+        "type": "say",
+        "char": "html",
+        "expression": "neutro",
+        "text": "(Olhando ao redor com as mãos na cintura, avaliando as vigas expostas do teto) Olha, a fundação desse lugar é muito boa, cara. Bem sólida. Mas falta um pouco de ar fresco, não acha? Tudo aqui é meio... cinza."
+      },
+      { "type": "sfx", "sfx": "keyTyping" },
+      {
+        "type": "say",
+        "char": "js",
+        "expression": "neutro",
+        "text": "(Sentado na cadeira giratória, digitando freneticamente sem olhar para trás) É funcional. Não preciso de cortinas floridas para processar dados, fazendeiro."
+      },
+      {
+        "type": "say",
+        "char": "css",
+        "expression": "feliz",
+        "text": "(Caminhando pelo centro da sala, observando cada canto com os olhos brilhando de ideias) Mas é tão escuro! Parece um terminal vazio. Um pouco de luz quente aqui, uma almofada ali... ia deixar tudo muito mais acolhedor!"
+      },
+      {
+        "type": "say",
+        "text": "Sem pedir permissão, CSS pegou uma manta colorida de sua mala e a jogou sobre o sofá preto de JavaScript, mudando instantaneamente a atmosfera da sala."
+      },
+      {
+        "type": "say",
+        "char": "js",
+        "expression": "surpreso",
+        "text": "(Parando de digitar e encarando a manta como se fosse um vírus desconhecido) Ei. Quem autorizou essa sobrescrita no meu mobiliário?"
+      },
+      {
+        "type": "say",
+        "char": "css",
+        "expression": "feliz",
+        "text": "(Sorrindo de forma doce e teimosa, cruzando os braços) Considere isso uma regra !important. Você precisa de um pouco de cor nessa vida, JavaScript."
+      },
+      {
+        "type": "show",
+        "char": "js",
+        "slot": "right",
+        "expression": "corado",
+        "anim": "fade"
+      },
+      {
+        "type": "say",
+        "text": "JavaScript abriu a boca para retrucar, pronto para disparar uma lógica implacável, mas travou ao ver o sorriso dela. O silêncio na sala durou três segundos eternos. As pontas das orelhas dele ficaram levemente avermelhadas sob o capuz."
+      },
+      {
+        "type": "say",
+        "char": "html",
+        "expression": "feliz",
+        "text": "(Percebendo o clima, ele solta uma risada alta e coloca uma mão pesada no ombro de JavaScript) Haha! Acostume-se, parceiro. Quando ela decide dar estilo a alguma coisa, não há força no universo que faça voltar ao padrão."
+      },
+      {
+        "type": "say",
+        "char": "js",
+        "expression": "corado",
+        "text": "(Empurrando a mão de HTML de leve e puxando o capuz mais para frente, tentando recuperar a postura rabugenta) Tanto faz. Só não mexam nos meus cabos principais. E... (ele olha de relance para CSS, a voz suavizando quase imperceptivelmente) ...tem chá quente na cozinha. Vocês parecem congelando."
+      },
+      {
+        "type": "show",
+        "char": "css",
+        "slot": "center",
+        "expression": "corado",
+        "anim": "fade"
+      },
+      {
+        "type": "say",
+        "text": "CSS sentiu o coração dar um pequeno salto assíncrono no peito. Entre o abraço quente e constante de HTML e o cuidado silencioso e atrapalhado de JavaScript, a cidade grande começava a parecer menos assustadora."
+      },
+      { "type": "jump", "target": "cap2_colapso" }
+    ],
+
+    "cap2_colapso": [
+      { "type": "bg", "bg": "loft_alert" },
+      { "type": "sfx", "sfx": "serverRumble" },
+      { "type": "sfx", "sfx": "systemAlert" },
+      {
+        "type": "show",
+        "char": "html",
+        "slot": "left",
+        "expression": "surpreso",
+        "anim": "fade"
+      },
+      {
+        "type": "show",
+        "char": "css",
+        "slot": "center",
+        "expression": "surpreso",
+        "anim": "fade"
+      },
+      {
+        "type": "show",
+        "char": "js",
+        "slot": "right",
+        "expression": "bravo",
+        "anim": "fade"
+      },
+      {
+        "type": "say",
+        "text": "Um estrondo grave faz as janelas vibrarem. As luzes do loft piscam em vermelho."
+      },
+      {
+        "type": "say",
+        "char": "js",
+        "expression": "bravo",
+        "text": "(Levantando-se num pulo, a expressão mudando instantaneamente para alerta máximo) Droga... uma queda de servidor no setor leste. O sistema inteiro está entrando em colapso!"
+      },
+      {
+        "type": "say",
+        "char": "html",
+        "expression": "bravo",
+        "text": "(Segurando a mesa para manter o equilíbrio enquanto o chão treme) As estruturas do prédio vão aguentar, mas a conexão externa está caindo!"
+      },
+      {
+        "type": "say",
+        "char": "css",
+        "expression": "bravo",
+        "text": "(Olhando para os dois rapazes, sentindo uma determinação inesperada tomar conta de sua confusão habitual) Digam o que eu preciso fazer. Se formos trabalhar juntos, ninguém aqui vai sair do ar hoje!"
+      },
+      {
+        "type": "choice",
+        "prompt": "Qual posto CSS assume primeiro na contenção da queda do servidor?",
+        "options": [
+          {
+            "text": "Correr até os monitores de JavaScript para sincronizar a interface de emergência",
+            "affection": { "js": 2 },
+            "set": { "var": "cap2Parceiro", "value": "js" },
+            "then": [
+              {
+                "type": "say",
+                "char": "js",
+                "expression": "surpreso",
+                "text": "(Arregalando os olhos por um instante antes de abrir espaço na bancada ao lado dele) Rápida assim? Certo... destaca todas as rotas críticas em vermelho vivo agora!"
+              },
+              {
+                "type": "say",
+                "char": "css",
+                "expression": "feliz",
+                "text": "Deixa comigo! Nenhuma exceção vai passar invisível pelos seus monitores!"
+              }
+            ],
+            "jump": "cap2_encerramento"
+          },
+          {
+            "text": "Firmar os painéis estruturais ao lado de HTML para manter a rede de pé",
+            "affection": { "html": 2 },
+            "set": { "var": "cap2Parceiro", "value": "html" },
+            "then": [
+              {
+                "type": "say",
+                "char": "html",
+                "expression": "feliz",
+                "text": "(Segurando firme a mão dela por um segundo antes de apoiar a viga do painel) Sabia que podia contar com você! Eu seguro o container e você trava o alinhamento!"
+              },
+              {
+                "type": "say",
+                "char": "css",
+                "expression": "feliz",
+                "text": "Com `display: grid` travado no máximo, nada vai sair do lugar!"
+              }
+            ],
+            "jump": "cap2_encerramento"
+          },
+          {
+            "text": "Dividir sua folha de estilos em duas frentes para conectar HTML e JavaScript",
+            "affection": { "html": 1, "js": 1 },
+            "set": { "var": "cap2Parceiro", "value": "ambos" },
+            "then": [
+              {
+                "type": "say",
+                "char": "css",
+                "expression": "feliz",
+                "text": "HTML segura a base, JavaScript redireciona o tráfego e eu faço a ponte visual entre vocês dois!"
+              },
+              {
+                "type": "say",
+                "char": "js",
+                "expression": "neutro",
+                "text": "(Trocando um olhar rápido de respeito com HTML) ...Nada mal para uma regra `!important`. Vamos nessa!"
+              }
+            ],
+            "jump": "cap2_encerramento"
+          }
+        ]
+      }
+    ],
+
+    "cap2_encerramento": [
+      {
+        "type": "say",
+        "text": "Sob o piscar carmesim dos alarmes do loft, código, marcação e estilo preparavam sua primeira compilação conjunta em tempo real."
+      },
+      {
+        "type": "say",
+        "text": "Fim do Capítulo 2 — Conflitos de Especificidade. (Continua no Capítulo 3...)"
+      }
+    ]
+  }
+}

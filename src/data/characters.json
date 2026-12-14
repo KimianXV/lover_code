@@ -1,0 +1,53 @@
+{
+  "expressionsList": ["neutro", "feliz", "triste", "bravo", "surpreso", "corado"],
+  "characters": {
+    "css": {
+      "id": "css",
+      "name": "CSS",
+      "code": ".css { }",
+      "role": "Arquiteta dos sonhos",
+      "color": "#ff6fa5",
+      "gradient": "linear-gradient(180deg, #ff6fa5 0%, #3b82f6 100%)",
+      "expressions": {
+        "neutro": { "label": "Neutra", "face": "( • ‿ • )", "moodColor": "#ff6fa5", "sprite": null },
+        "feliz": { "label": "Feliz", "face": "( ✧ ▽ ✧ )", "moodColor": "#f472b6", "sprite": null },
+        "triste": { "label": "Triste", "face": "( ；︵ ； )", "moodColor": "#60a5fa", "sprite": null },
+        "bravo": { "label": "Brava", "face": "( Ò ‸ Ó )", "moodColor": "#fb7185", "sprite": null },
+        "surpreso": { "label": "Surpresa", "face": "( º □ º )!", "moodColor": "#c084fc", "sprite": null },
+        "corado": { "label": "Corada", "face": "( //• ‿ •// )", "moodColor": "#fb7185", "sprite": null }
+      }
+    },
+    "html": {
+      "id": "html",
+      "name": "HTML",
+      "code": "<html>",
+      "role": "Porto seguro de Localhost",
+      "color": "#ff7b54",
+      "gradient": "linear-gradient(180deg, #ff926b 0%, #e34f26 100%)",
+      "expressions": {
+        "neutro": { "label": "Neutro", "face": "( • ◡ • )", "moodColor": "#ff7b54", "sprite": null },
+        "feliz": { "label": "Feliz", "face": "( ＾▽＾ )", "moodColor": "#fb923c", "sprite": null },
+        "triste": { "label": "Triste", "face": "( ´•︵•` )", "moodColor": "#94a3b8", "sprite": null },
+        "bravo": { "label": "Bravo", "face": "( `皿´ )", "moodColor": "#ef4444", "sprite": null },
+        "surpreso": { "label": "Surpreso", "face": "( ⊙ _ ⊙ )", "moodColor": "#facc15", "sprite": null },
+        "corado": { "label": "Corado", "face": "( //＾◡＾// )", "moodColor": "#fb7185", "sprite": null }
+      }
+    },
+    "js": {
+      "id": "js",
+      "name": "JavaScript",
+      "code": "fn()",
+      "role": "Veterano da cidade",
+      "color": "#eab308",
+      "gradient": "linear-gradient(180deg, #eab308 0%, #854d0e 100%)",
+      "expressions": {
+        "neutro": { "label": "Neutro", "face": "( ¬ _ ¬ )", "moodColor": "#eab308", "sprite": null },
+        "feliz": { "label": "Feliz", "face": "( ￣︶￣ )", "moodColor": "#facc15", "sprite": null },
+        "triste": { "label": "Triste", "face": "( - _ - ; )", "moodColor": "#a1a1aa", "sprite": null },
+        "bravo": { "label": "Bravo", "face": "( ╬ಠ益ಠ )", "moodColor": "#f97316", "sprite": null },
+        "surpreso": { "label": "Surpreso", "face": "( ° ロ ° )!", "moodColor": "#fde047", "sprite": null },
+        "corado": { "label": "Corado", "face": "( //¬ _ ¬// )", "moodColor": "#fb923c", "sprite": null }
+      }
+    }
+  }
+}

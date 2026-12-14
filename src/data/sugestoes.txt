@@ -1,0 +1,3 @@
+modulalizar transformando os js da pasta data em json para cada um;
+criar script de tipagem estrita;
+ferramenta do react que gera o qrcode(expogo)

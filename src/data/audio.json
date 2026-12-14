@@ -1,0 +1,91 @@
+{
+  "bgm": {
+    "title": {
+      "label": "Tema de Abertura (Sonho em Cascata)",
+      "src": "/assets/audio/bgm/title_theme.wav",
+      "baseVolume": 0.75
+    },
+    "rural": {
+      "label": "Manhã em Localhost (Zona Rural)",
+      "src": "/assets/audio/bgm/rural_breeze.wav",
+      "baseVolume": 0.72
+    },
+    "city": {
+      "label": "Pulso Assíncrono de Webópolis",
+      "src": "/assets/audio/bgm/city_night.wav",
+      "baseVolume": 0.72
+    },
+    "crisis": {
+      "label": "Alerta de Queda de Servidor",
+      "src": "/assets/audio/bgm/crisis_pulse.wav",
+      "baseVolume": 0.76
+    }
+  },
+  "sfx": {
+    "click": {
+      "label": "Clique / Avançar",
+      "src": "/assets/audio/sfx/ui_click.wav",
+      "baseVolume": 0.65
+    },
+    "hover": {
+      "label": "Foco de Escolha",
+      "src": "/assets/audio/sfx/ui_hover.wav",
+      "baseVolume": 0.4
+    },
+    "choice": {
+      "label": "Confirmar Escolha",
+      "src": "/assets/audio/sfx/choice_select.wav",
+      "baseVolume": 0.75
+    },
+    "affectionUp": {
+      "label": "Ganho de Afeição",
+      "src": "/assets/audio/sfx/affection_up.wav",
+      "baseVolume": 0.8
+    },
+    "affectionDown": {
+      "label": "Perda de Afeição",
+      "src": "/assets/audio/sfx/affection_down.wav",
+      "baseVolume": 0.6
+    },
+    "woodKnock": {
+      "label": "Batidas na Porta de Madeira",
+      "src": "/assets/audio/sfx/wood_knock.wav",
+      "baseVolume": 0.85
+    },
+    "morningBirds": {
+      "label": "Canto Distante de Pássaros",
+      "src": "/assets/audio/sfx/morning_birds.wav",
+      "baseVolume": 0.65
+    },
+    "cupDrop": {
+      "label": "Copo de Café Caindo",
+      "src": "/assets/audio/sfx/cup_drop.wav",
+      "baseVolume": 0.85
+    },
+    "systemAlert": {
+      "label": "Alerta Agudo de Exceção do Sistema",
+      "src": "/assets/audio/sfx/system_alert.wav",
+      "baseVolume": 0.75
+    },
+    "keyTyping": {
+      "label": "Digitação Mecânica Frenética",
+      "src": "/assets/audio/sfx/key_typing.wav",
+      "baseVolume": 0.65
+    },
+    "serverRumble": {
+      "label": "Estrondo Grave de Queda de Servidor",
+      "src": "/assets/audio/sfx/server_rumble.wav",
+      "baseVolume": 0.9
+    }
+  },
+  "sceneBgmDefaults": {
+    "dream": "title",
+    "bedroom": "rural",
+    "rural": "rural",
+    "station": "city",
+    "loft": "city",
+    "loft_alert": "crisis",
+    "cafe": "city",
+    "city": "city"
+  }
+}

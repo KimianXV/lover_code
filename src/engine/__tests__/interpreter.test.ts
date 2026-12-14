@@ -1,0 +1,143 @@
+import { describe, expect, it } from "vitest";
+import { CHARACTERS_DATA } from "@/data";
+import {
+  advanceEngineAfterSay,
+  createInitialEngineState,
+  readNestedVar,
+  selectEngineChoice
+} from "@/engine/interpreter";
+import type { StoryData } from "@/schemas/storySchema";
+
+const MOCK_STORY: StoryData = {
+  startScene: "inicio",
+  initialVars: {
+    rota: "nenhuma",
+    affection: {
+      html: 0,
+      js: 0
+    }
+  },
+  scenes: {
+    inicio: [
+      { type: "bg", bg: "rural" },
+      { type: "show", char: "css", slot: "center", expression: "neutro", anim: "fade" },
+      { type: "say", char: "css", expression: "feliz", text: "Olá mundo!" },
+      {
+        type: "choice",
+        prompt: "Quem ajudar?",
+        options: [
+          {
+            text: "Ajudar HTML (+2 HTML, -1 JS)",
+            set: { var: "rota", value: "html" },
+            affection: { html: 2, js: -1 },
+            jump: "segunda_etapa"
+          },
+          {
+            text: "Ajudar JS (+3 JS)",
+            set: [
+              { var: "rota", value: "js" },
+              { var: "affection.js", op: "+=", value: 3 }
+            ],
+            jump: "segunda_etapa"
+          }
+        ]
+      }
+    ],
+    segunda_etapa: [
+      {
+        type: "choice",
+        options: [
+          {
+            text: "Opção secreta HTML",
+            condition: { var: "affection.html", op: ">=", value: 2 },
+            affection: { html: 1 },
+            jump: "final"
+          },
+          {
+            text: "Opção comum",
+            jump: "final"
+          }
+        ]
+      }
+    ],
+    final: [
+      { type: "hide", slot: "center", anim: "slide" },
+      {
+        type: "if",
+        var: "affection.html",
+        op: ">=",
+        value: 3,
+        then: [{ type: "say", char: "html", text: "Pontos HTML: {affection.html}" }],
+        else: [{ type: "say", char: "js", text: "Pontos JS: {affection.js}" }]
+      }
+    ]
+  }
+};
+
+describe("Interpretador puro da Engine e Sistema de Afeição", () => {
+  it("inicializa na cena inicial executando bg e show até o primeiro say", () => {
+    const state = createInitialEngineState(MOCK_STORY, CHARACTERS_DATA);
+
+    expect(state.currentScene).toBe("inicio");
+    expect(state.background).toBe("rural");
+    expect(state.characters.center?.id).toBe("css");
+    expect(state.characters.center?.expression).toBe("feliz");
+    expect(state.waitingType).toBe("say");
+    expect(state.dialogueLine?.speaker).toBe("CSS");
+    expect(state.dialogueLine?.text).toBe("Olá mundo!");
+  });
+
+  it("soma e subtrai pontos de afeição, gera eventos de feedback, filtra opção condicional e avalia if", () => {
+    let state = createInitialEngineState(MOCK_STORY, CHARACTERS_DATA);
+    state = advanceEngineAfterSay(state, MOCK_STORY, CHARACTERS_DATA);
+
+    expect(state.waitingType).toBe("choice");
+
+    // Escolhe a primeira opção (+2 HTML, -1 JS)
+    const htmlOption = state.choiceMenu!.options[0];
+    state = selectEngineChoice(state, htmlOption, MOCK_STORY, CHARACTERS_DATA);
+
+    expect(readNestedVar(state.vars, "affection.html")).toBe(2);
+    expect(readNestedVar(state.vars, "affection.js")).toBe(-1);
+    expect(state.affectionEvents).toHaveLength(2);
+    expect(state.affectionEvents).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ charId: "html", delta: 2, total: 2 }),
+        expect.objectContaining({ charId: "js", delta: -1, total: -1 })
+      ])
+    );
+
+    // Na segunda_etapa, a opção condicional (affection.html >= 2) deve estar disponível
+    expect(state.waitingType).toBe("choice");
+    expect(state.choiceMenu?.options).toHaveLength(2);
+    expect(state.choiceMenu?.options[0].displayText).toBe("Opção secreta HTML");
+
+    state = selectEngineChoice(state, state.choiceMenu!.options[0], MOCK_STORY, CHARACTERS_DATA);
+
+    expect(state.currentScene).toBe("final");
+    expect(readNestedVar(state.vars, "affection.html")).toBe(3);
+    expect(state.dialogueLine?.speaker).toBe("HTML");
+    expect(state.dialogueLine?.text).toBe("Pontos HTML: 3");
+  });
+
+  it("oculta opções cuja condition não é satisfeita", () => {
+    let state = createInitialEngineState(MOCK_STORY, CHARACTERS_DATA);
+    state = advanceEngineAfterSay(state, MOCK_STORY, CHARACTERS_DATA);
+
+    // Escolhe JS (+3 JS, HTML permanece 0)
+    const jsOption = state.choiceMenu!.options[1];
+    state = selectEngineChoice(state, jsOption, MOCK_STORY, CHARACTERS_DATA);
+
+    // Apenas "Opção comum" aparece pois affection.html < 2
+    expect(state.choiceMenu?.options).toHaveLength(1);
+    expect(state.choiceMenu?.options[0].displayText).toBe("Opção comum");
+  });
+
+  it("mantém o estado 100% serializável em JSON (pronto para Save/Load)", () => {
+    const state = createInitialEngineState(MOCK_STORY, CHARACTERS_DATA);
+    const serialized = JSON.stringify(state);
+    const restored = JSON.parse(serialized);
+
+    expect(restored).toEqual(state);
+  });
+});

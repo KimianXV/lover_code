@@ -1,0 +1,204 @@
+{
+  "chapterId": "01_prologo",
+  "title": "Prólogo — O Sonho em Cascata",
+  "scenes": {
+    "prologo_sonho": [
+      { "type": "bg", "bg": "dream" },
+      {
+        "type": "say",
+        "text": "PRÓLOGO — O Sonho em Cascata"
+      },
+      {
+        "type": "say",
+        "text": "No princípio, não havia chão, nem teto, nem gravidade. Apenas uma imensidão de possibilidades esperando para ganhar forma."
+      },
+      {
+        "type": "say",
+        "text": "No centro desse turbilhão de paletas hexadecimais e fontes tipográficas voadoras, uma garota tentava desesperadamente segurar um chapéu que insistia em flutuar três pixels acima de sua cabeça."
+      },
+      {
+        "type": "show",
+        "char": "css",
+        "slot": "center",
+        "expression": "surpreso",
+        "anim": "fade"
+      },
+      {
+        "type": "say",
+        "text": "CSS (Cascading Style Sheets) — A arquiteta dos sonhos e da estética. Adorável, distraída e irremediavelmente romântica, ela enxerga o mundo através de gradientes, sombras suaves e animações fluidas."
+      },
+      {
+        "type": "show",
+        "char": "css",
+        "slot": "center",
+        "expression": "corado",
+        "anim": "fade"
+      },
+      {
+        "type": "say",
+        "text": "O problema? Sua mente funciona em cascata: uma ideia atropela a outra, ela vive esquecendo onde deixou seu próprio z-index e basta um pequeno conflito de regras para deixá-la completamente confusa e corada."
+      },
+      {
+        "type": "say",
+        "char": "css",
+        "expression": "surpreso",
+        "text": "(Segurando os próprios cachos enquanto o chão muda de rosa-quartzo para azul-ciano) Espera, espera! Eu não declarei essa transição! Quem mexeu na minha folha de estilos?!"
+      },
+      {
+        "type": "say",
+        "text": "As nuvens ao redor dela começaram a se sobrepor de forma caótica. Uma escada surgiu à sua esquerda, mas desapareceu assim que ela tentou pisar, vítima de um posicionamento absoluto mal calculado. Ela fechou os olhos com força, esperando a queda—"
+      },
+      { "type": "sfx", "sfx": "woodKnock" },
+      {
+        "type": "say",
+        "text": "TOC! TOC! TOC!"
+      },
+      {
+        "type": "say",
+        "text": "O som não veio do céu, mas de uma porta de madeira rústica que materializou-se bem na sua frente, vibrando com uma borda sólida de cinco pixels."
+      },
+      { "type": "jump", "target": "prologo_despertar" }
+    ],
+
+    "prologo_despertar": [
+      { "type": "hide", "all": true, "anim": "fade" },
+      { "type": "bg", "bg": "bedroom" },
+      { "type": "sfx", "sfx": "woodKnock" },
+      { "type": "sfx", "sfx": "morningBirds" },
+      {
+        "type": "show",
+        "char": "css",
+        "slot": "right",
+        "expression": "surpreso",
+        "anim": "fade"
+      },
+      {
+        "type": "say",
+        "text": "CSS abriu os olhos de repente, enroscada nos lençóis. O quarto simples, cheirando a lavanda e terra molhada, finalmente se estabilizou ao seu redor. Antes mesmo que ela pudesse alinhar seus pensamentos ao centro, a porta se escancarou."
+      },
+      {
+        "type": "show",
+        "char": "html",
+        "slot": "left",
+        "expression": "feliz",
+        "anim": "slide"
+      },
+      {
+        "type": "say",
+        "text": "HTML (HyperText Markup Language) — O garoto do campo que sustenta o mundo nos ombros. Extrovertido, caloroso e dono de um sorriso capaz de iluminar qualquer página em branco."
+      },
+      {
+        "type": "say",
+        "text": "Ele veste macacão jeans, cheira a sol e semântica limpa. Pode não ter os enfeites mais modernos sozinho, mas é a estrutura inabalável, o esqueleto forte e o porto seguro para onde todo mundo sempre volta."
+      },
+      {
+        "type": "say",
+        "char": "html",
+        "expression": "feliz",
+        "text": "(Apoiado no batente, segurando uma cesta de pães quentes e sorrindo de orelha a orelha) Bom dia, Bela Adormecida! O sol já subiu faz tempo e você ainda está aí presa num loop de sono?"
+      },
+      {
+        "type": "say",
+        "char": "css",
+        "expression": "triste",
+        "text": "(Esfregando os olhos, ainda meio zonza) H-HTML? Eu estava tendo aquele sonho estranho de novo... Tudo estava flutuando sem estrutura nenhuma."
+      },
+      {
+        "type": "say",
+        "char": "html",
+        "expression": "neutro",
+        "text": "(Ele entra no quarto e deposita a cesta na mesa, passando a mão gentilmente pelo topo da cabeça dela, bagunçando seus cabelos) É porque você fica tentando decorar o mundo inteiro antes mesmo de eu construir as paredes, bobinha. Sem mim para te dar o chão, você sai voando por aí."
+      },
+      {
+        "type": "show",
+        "char": "css",
+        "slot": "right",
+        "expression": "corado",
+        "anim": "fade"
+      },
+      {
+        "type": "say",
+        "text": "CSS cora levemente, ajeitando a gola da camisa."
+      },
+      {
+        "type": "say",
+        "char": "html",
+        "expression": "feliz",
+        "text": "(Os olhos dele brilham com uma empolgação contagiante) Mas hoje não é dia de ficar sonhando! Arruma suas malas, coloca suas melhores fontes e suas paletas favoritas. Nós finalmente conseguimos nossa passagem de deploy. Vamos sair de Localhost... vamos para a Cidade Grande!"
+      },
+      {
+        "type": "choice",
+        "prompt": "Como CSS reage à notícia da partida para a Cidade Grande?",
+        "options": [
+          {
+            "text": "Sorrir aliviada por ir ao lado do seu porto seguro",
+            "affection": { "html": 1 },
+            "set": { "var": "humorPartida", "value": "confiante" },
+            "then": [
+              {
+                "type": "say",
+                "char": "css",
+                "expression": "feliz",
+                "text": "Se você estiver lá para segurar o chão por mim... acho que consigo estilizar qualquer arranha-céu daquela cidade!"
+              },
+              {
+                "type": "say",
+                "char": "html",
+                "expression": "corado",
+                "text": "Pode apostar! Minha tag principal vai estar sempre do seu lado."
+              }
+            ],
+            "jump": "prologo_encerramento"
+          },
+          {
+            "text": "Preocupar-se com os padrões exigentes da Cidade Grande",
+            "set": { "var": "humorPartida", "value": "ansiosa" },
+            "then": [
+              {
+                "type": "say",
+                "char": "css",
+                "expression": "surpreso",
+                "text": "C-Cidade Grande?! Hoje?! Mas minhas animações ainda estão cheias de gambiarras, HTML! E se lá eles usarem padrões super rígidos?!"
+              },
+              {
+                "type": "say",
+                "char": "html",
+                "expression": "feliz",
+                "text": "Haha, respira! Ninguém naquele servidor inteiro tem o brilho que as suas cores têm."
+              }
+            ],
+            "jump": "prologo_encerramento"
+          },
+          {
+            "text": "Pegar um pão quentinho da cesta antes de fazer as malas",
+            "affection": { "html": 1 },
+            "set": { "var": "humorPartida", "value": "brincalhona" },
+            "then": [
+              {
+                "type": "say",
+                "char": "css",
+                "expression": "feliz",
+                "text": "Nenhuma folha de estilo compila de estômago vazio! Me passa esse pão quentinho primeiro e depois eu fecho a mala!"
+              },
+              {
+                "type": "say",
+                "char": "html",
+                "expression": "feliz",
+                "text": "Sabia que você ia dizer isso! Trouxe os seus favoritos com geleia."
+              }
+            ],
+            "jump": "prologo_encerramento"
+          }
+        ]
+      }
+    ],
+
+    "prologo_encerramento": [
+      {
+        "type": "say",
+        "text": "Lá fora, o trem expresso de Deploy apitava ao longe entre os campos verdes de Localhost. Uma nova jornada estava prestes a ser renderizada."
+      },
+      { "type": "jump", "target": "cap1_chegada" }
+    ]
+  }
+}

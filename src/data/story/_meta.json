@@ -1,0 +1,12 @@
+{
+  "startScene": "prologo_sonho",
+  "initialVars": {
+    "humorPartida": "confiante",
+    "cap1Escolha": "nenhuma",
+    "cap2Parceiro": "nenhum",
+    "affection": {
+      "html": 0,
+      "js": 0
+    }
+  }
+}
