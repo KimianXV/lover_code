@@ -627,7 +627,11 @@ body,
   position: relative;
   width: 100%;
   height: 27%;
-  background: linear-gradient(180deg, rgba(16, 19, 32, 0.92) 0%, rgba(10, 12, 22, 0.96) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(16, 19, 32, var(--vn-box-opacity, 0.92)) 0%,
+    rgba(10, 12, 22, min(1, calc(var(--vn-box-opacity, 0.92) + 0.04))) 100%
+  );
   border: 1.5px solid rgba(255, 111, 165, 0.5);
   border-radius: 14px;
   padding: 2.2% 2.6% 1.8%;
@@ -660,10 +664,11 @@ body,
 
 .dialogue-text {
   color: #eef2ff;
-  font-size: clamp(0.8rem, 1.35vw, 1.15rem);
+  font-size: calc(clamp(0.8rem, 1.35vw, 1.15rem) * var(--vn-font-scale, 1));
   line-height: 1.55;
   letter-spacing: 0.01em;
   white-space: pre-wrap;
+  overflow-y: auto;
 }
 
 .dialogue-box.is-narration .dialogue-text {
@@ -4119,6 +4124,125 @@ body,
   .chapter-end-columns {
     grid-template-columns: 1fr;
   }
+}
+
+/* ==========================================================================
+   Etapa 10.6: Acessibilidade, Idle nos Sprites, Parallax e Esconder UI (H)
+   ========================================================================== */
+/* 1. Parallax sutil acompanhando o mouse em múltiplos planos */
+#game-container[data-reduce-motion="false"] #layer-bg {
+  transform: scale(1.035)
+    translate3d(
+      calc(var(--parallax-x, 0) * -8px),
+      calc(var(--parallax-y, 0) * -5px),
+      0
+    );
+  transition:
+    background 0.35s ease,
+    transform 0.22s ease-out;
+}
+
+#game-container[data-reduce-motion="false"] .stage-camera-rig .vfx-layer-back {
+  transform: translate3d(
+    calc(var(--parallax-x, 0) * -4px),
+    calc(var(--parallax-y, 0) * -2.5px),
+    0
+  );
+  transition: transform 0.22s ease-out;
+}
+
+#game-container[data-reduce-motion="false"] #layer-characters {
+  transform: translate3d(
+    calc(var(--parallax-x, 0) * 3px),
+    calc(var(--parallax-y, 0) * 1.5px),
+    0
+  );
+  transition: transform 0.22s ease-out;
+}
+
+/* 2. Respiração leve em idle nos personagens (sem conflitar com animações de entrada/saída) */
+.char-idle-breathe {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: charIdleBreathe 3.9s ease-in-out var(--idle-delay, 0s) infinite;
+}
+
+@keyframes charIdleBreathe {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(-3px) scaleY(1.012);
+  }
+}
+
+/* 3. Dica discreta que desaparece sozinha ao esconder a interface com H */
+.ui-hidden-hint {
+  position: absolute;
+  bottom: 3.2%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 56;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(8, 11, 20, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(248, 250, 252, 0.88);
+  font-size: clamp(0.66rem, 1.05vw, 0.8rem);
+  pointer-events: none;
+  animation: uiHintAutoFade 2.6s ease-out forwards;
+}
+
+@keyframes uiHintAutoFade {
+  0% {
+    opacity: 0;
+  }
+  15%,
+  65% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 4. Modo seguro para fotossensibilidade (alerta estático sem piscar) */
+.vfx-alert-strobe.is-static-safe {
+  animation: none !important;
+  opacity: 0.45 !important;
+}
+
+/* 5. Escala de fonte também nas opções de escolha e no histórico */
+.choice-text {
+  font-size: calc(clamp(0.76rem, 1.25vw, 1.02rem) * var(--vn-font-scale, 1));
+}
+
+.backlog-text {
+  font-size: calc(0.84rem * var(--vn-font-scale, 1));
+}
+
+/* 6. Controle de tremor no texto inline conforme shakeIntensity */
+#game-container[data-shake-mode="off"] .rt-char.is-shake {
+  animation: none !important;
+}
+
+/* 7. Opção Reduzir Movimento ativada nas Configurações do jogo */
+#game-container[data-reduce-motion="true"] .char-idle-breathe,
+#game-container[data-reduce-motion="true"] .char-floating-hat,
+#game-container[data-reduce-motion="true"] .cg-layer-image,
+#game-container[data-reduce-motion="true"] .geo-particle,
+#game-container[data-reduce-motion="true"] .dust-mote,
+#game-container[data-reduce-motion="true"] .data-rain-stream,
+#game-container[data-reduce-motion="true"] .request-streak-line,
+#game-container[data-reduce-motion="true"] .sparkle-star,
+#game-container[data-reduce-motion="true"] .rt-char.is-shake,
+#game-container[data-reduce-motion="true"] .rt-char.is-wave,
+#game-container[data-reduce-motion="true"] #layer-bg {
+  animation: none !important;
 }
 
 /* Respeita preferência de movimento reduzido do sistema operacional */

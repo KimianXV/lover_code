@@ -9,6 +9,9 @@ interface CutscenePlayerProps {
   cutsceneId: string | null;
   skipMode: boolean;
   isPaused: boolean;
+  disableFlashes?: boolean;
+  reduceMotion?: boolean;
+  shakeIntensity?: "off" | "subtle" | "normal";
   onPlayBgm: (trackId: string) => void;
   onPlaySfx: (sfxId: string) => void;
   onUnlockCg: (cgIds: string | string[]) => void;
@@ -22,6 +25,9 @@ export default function CutscenePlayer({
   cutsceneId,
   skipMode,
   isPaused,
+  disableFlashes = false,
+  reduceMotion = false,
+  shakeIntensity = "normal",
   onPlayBgm,
   onPlaySfx,
   onUnlockCg,
@@ -180,11 +186,19 @@ export default function CutscenePlayer({
   if (!definition || !currentStep) return null;
 
   const canSkip = definition.skippable !== false;
+  const resolvedShakeIntensity =
+    reduceMotion || shakeIntensity === "off"
+      ? null
+      : shakeIntensity === "subtle"
+        ? "soft"
+        : stepFx?.intensity || "normal";
   const shakeClass =
-    stepFx?.effect === "shake" ? `is-shaking-${stepFx.intensity || "normal"}` : "";
+    stepFx?.effect === "shake" && resolvedShakeIntensity
+      ? `is-shaking-${resolvedShakeIntensity}`
+      : "";
   const filterPreset = currentStep.filter || "none";
   const stepOverlays = currentStep.overlay ? [currentStep.overlay] : [];
-  const kenBurns = currentStep.kenBurns || "zoomIn";
+  const kenBurns = reduceMotion ? "none" : currentStep.kenBurns || "zoomIn";
 
   const camZoom = currentStep.camera?.zoom ?? 1;
   const camFocus = currentStep.camera?.focus ?? "center";
@@ -232,8 +246,17 @@ export default function CutscenePlayer({
           ) : null}
         </div>
 
-        <EffectsLayer position="back" activeOverlays={stepOverlays} />
-        <EffectsLayer position="front" activeOverlays={stepOverlays} activeFx={stepFx} />
+        <EffectsLayer
+          position="back"
+          activeOverlays={stepOverlays}
+          disableFlashes={disableFlashes}
+        />
+        <EffectsLayer
+          position="front"
+          activeOverlays={stepOverlays}
+          activeFx={stepFx}
+          disableFlashes={disableFlashes}
+        />
       </div>
 
       {/* Barras cinematográficas (Letterbox) com entrada e saída automáticas */}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import AffectionFeedback from "@/components/AffectionFeedback";
 import BackgroundLayer from "@/components/BackgroundLayer";
 import BacklogModal from "@/components/BacklogModal";
@@ -46,6 +46,7 @@ import {
 } from "@/engine/saveSystem";
 import {
   DEFAULT_SETTINGS,
+  fontSizeToScale,
   loadSettings,
   normalizeSettings,
   saveSettings,
@@ -131,11 +132,13 @@ export default function App() {
 
   const [autoMode, setAutoMode] = useState(false);
   const [skipMode, setSkipMode] = useState(false);
+  const [uiHidden, setUiHidden] = useState(false);
   const [systemToast, setSystemToast] = useState<string | null>(null);
   const [choiceNoticeBanner, setChoiceNoticeBanner] = useState<string | null>(null);
   const [activeFx, setActiveFx] = useState<FxTriggerEvent | null>(null);
   const [musicRoomPreviewTrack, setMusicRoomPreviewTrack] = useState<string | null>(null);
 
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const dialogueRef = useRef<DialogueBoxHandle | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -376,12 +379,40 @@ export default function App() {
     setSavesMap(updated);
   }, [screen, waitingType, engineState]);
 
-  // Ao surgir um menu de escolha, interrompe o modo Pular automaticamente
+  // Ao surgir um menu de escolha, interrompe o modo Pular e reexibe a UI
   useEffect(() => {
-    if (choiceMenu && skipMode) {
-      setSkipMode(false);
+    if (choiceMenu) {
+      if (skipMode) setSkipMode(false);
+      if (uiHidden) setUiHidden(false);
     }
-  }, [choiceMenu, skipMode]);
+  }, [choiceMenu, skipMode, uiHidden]);
+
+  // Se Reduzir Movimento for ativado, zera deslocamento de parallax imediatamente
+  useEffect(() => {
+    if (settings.reduceMotion && containerRef.current) {
+      containerRef.current.style.setProperty("--parallax-x", "0");
+      containerRef.current.style.setProperty("--parallax-y", "0");
+    }
+  }, [settings.reduceMotion]);
+
+  const handlePointerMoveParallax = useCallback(
+    (e: PointerEvent<HTMLDivElement>) => {
+      if (settings.reduceMotion || screen !== "playing" || !containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      containerRef.current.style.setProperty("--parallax-x", nx.toFixed(3));
+      containerRef.current.style.setProperty("--parallax-y", ny.toFixed(3));
+    },
+    [settings.reduceMotion, screen]
+  );
+
+  const handlePointerLeaveParallax = useCallback(() => {
+    if (!containerRef.current) return;
+    containerRef.current.style.setProperty("--parallax-x", "0");
+    containerRef.current.style.setProperty("--parallax-y", "0");
+  }, []);
 
   const markLineAsRead = useCallback((lineKey?: string) => {
     if (!lineKey) return;
@@ -597,6 +628,10 @@ export default function App() {
     if (screen !== "playing" || activeModal !== null || choiceMenu || waitingType === null) {
       return;
     }
+    if (uiHidden) {
+      setUiHidden(false);
+      return;
+    }
     if (waitingType === "cutscene" || waitingType === "titleCard") return;
     if (waitingType === "wait") {
       advanceAfterWait();
@@ -608,7 +643,16 @@ export default function App() {
     }
     playUiClick();
     dialogueRef.current?.triggerAdvanceOrComplete();
-  }, [screen, activeModal, choiceMenu, waitingType, skipMode, playUiClick, advanceAfterWait]);
+  }, [
+    screen,
+    activeModal,
+    choiceMenu,
+    waitingType,
+    uiHidden,
+    skipMode,
+    playUiClick,
+    advanceAfterWait
+  ]);
 
   // Atalhos globais de teclado (incluindo F5 Quick Save e F9 Quick Load)
   useEffect(() => {
@@ -629,6 +673,10 @@ export default function App() {
 
       if (event.code === "Escape") {
         event.preventDefault();
+        if (uiHidden) {
+          setUiHidden(false);
+          return;
+        }
         if (activeModal !== null) {
           if (activeModal === "pause" || activeModal === "credits") {
             playUiClick();
@@ -666,16 +714,24 @@ export default function App() {
       if (!choiceMenu && !isControlFocused) {
         if (event.code === "KeyH") {
           event.preventDefault();
+          setUiHidden((prev) => !prev);
+          return;
+        }
+        if (event.code === "KeyL" || event.code === "KeyB") {
+          event.preventDefault();
+          setUiHidden(false);
           openModalFrom("backlog", "playing");
           return;
         }
         if (event.code === "KeyA") {
           event.preventDefault();
+          setUiHidden(false);
           handleToggleAuto();
           return;
         }
         if (event.code === "KeyS") {
           event.preventDefault();
+          setUiHidden(false);
           handleToggleSkip();
           return;
         }
@@ -685,6 +741,10 @@ export default function App() {
       if (event.code !== "Space" && event.code !== "Enter") return;
 
       event.preventDefault();
+      if (uiHidden) {
+        setUiHidden(false);
+        return;
+      }
       if (waitingType === "titleCard") {
         advanceAfterTitleCard();
         return;
@@ -708,6 +768,7 @@ export default function App() {
     activeModal,
     choiceMenu,
     waitingType,
+    uiHidden,
     skipMode,
     autoMode,
     playUiClick,
@@ -727,7 +788,8 @@ export default function App() {
   const totalCgCount = Object.keys(CUTSCENES_DATA.cgs).length;
   const isCurrentLineRead = Boolean(dialogueLine && readLines.has(dialogueLine.lineKey));
   const isDialogueBlocked = Boolean(
-    choiceMenu ||
+    uiHidden ||
+      choiceMenu ||
       activeModal !== null ||
       screen !== "playing" ||
       waitingType === null ||
@@ -746,8 +808,22 @@ export default function App() {
     "--filter-duration": `${activeFilter.duration}ms`
   } as CSSProperties;
 
+  const resolvedShakeIntensity =
+    settings.reduceMotion || settings.shakeIntensity === "off"
+      ? null
+      : settings.shakeIntensity === "subtle"
+        ? "soft"
+        : activeFx?.intensity;
+
   const stageShakeClass =
-    activeFx?.effect === "shake" ? `is-shaking-${activeFx.intensity}` : "";
+    activeFx?.effect === "shake" && resolvedShakeIntensity
+      ? `is-shaking-${resolvedShakeIntensity}`
+      : "";
+
+  const containerStyle = {
+    "--vn-font-scale": fontSizeToScale(settings.fontSize),
+    "--vn-box-opacity": (settings.dialogueOpacity / 100).toFixed(2)
+  } as CSSProperties;
 
   const currentAffection = {
     html: Number(readNestedVar(vars, "affection.html")) || 0,
@@ -758,8 +834,15 @@ export default function App() {
     <div id="app">
       <div
         id="game-container"
+        ref={containerRef}
         aria-label="Janela do jogo Lover Code"
+        data-reduce-motion={settings.reduceMotion ? "true" : "false"}
+        data-disable-flashes={settings.disableFlashes ? "true" : "false"}
+        data-shake-mode={settings.shakeIntensity}
+        style={containerStyle}
         onClick={handleStageAdvance}
+        onPointerMove={handlePointerMoveParallax}
+        onPointerLeave={handlePointerLeaveParallax}
       >
         {screen === "title" ? (
           <TitleScreen
@@ -791,12 +874,17 @@ export default function App() {
             >
               <BackgroundLayer background={background} />
 
-              <EffectsLayer position="back" activeOverlays={activeOverlays} />
+              <EffectsLayer
+                position="back"
+                activeOverlays={activeOverlays}
+                disableFlashes={settings.disableFlashes}
+              />
 
               <CharacterLayer
                 characters={characters}
                 lastExitAnims={lastExitAnims}
                 activeSpeakerId={dialogueLine?.charKey || ""}
+                reduceMotion={settings.reduceMotion}
               />
 
               <CgLayer activeCg={activeCg} />
@@ -806,11 +894,13 @@ export default function App() {
               position="front"
               activeOverlays={activeOverlays}
               activeFx={activeFx}
+              disableFlashes={settings.disableFlashes}
             />
 
             {waitingType !== null &&
               waitingType !== "cutscene" &&
-              waitingType !== "titleCard" && (
+              waitingType !== "titleCard" &&
+              !uiHidden && (
                 <DialogueBox
                   ref={dialogueRef}
                   line={dialogueLine}
@@ -829,6 +919,7 @@ export default function App() {
                   onOpenLoad={() => openModalFrom("load", "playing")}
                   onQuickSave={handleQuickSave}
                   onQuickLoad={handleQuickLoad}
+                  onHideUi={() => setUiHidden(true)}
                   hasQuickSave={hasQuickSave}
                 />
               )}
@@ -842,10 +933,16 @@ export default function App() {
 
             <AffectionFeedback events={affectionEvents} characters={characters} />
 
-            {choiceNoticeBanner && (
+            {choiceNoticeBanner && !uiHidden && (
               <div className="choice-memory-banner" role="status" aria-live="polite">
                 <span className="choice-memory-icon">✦</span>
                 <span>{choiceNoticeBanner}</span>
+              </div>
+            )}
+
+            {uiHidden && (
+              <div className="ui-hidden-hint" aria-live="polite">
+                Interface oculta — clique ou pressione H para exibir
               </div>
             )}
 
@@ -863,6 +960,9 @@ export default function App() {
                 cutsceneId={activeCutsceneId}
                 skipMode={skipMode}
                 isPaused={activeModal !== null}
+                disableFlashes={settings.disableFlashes}
+                reduceMotion={settings.reduceMotion}
+                shakeIntensity={settings.shakeIntensity}
                 onPlayBgm={handleCutscenePlayBgm}
                 onPlaySfx={handleCutscenePlaySfx}
                 onUnlockCg={handleUnlockCg}
@@ -886,7 +986,7 @@ export default function App() {
               />
             )}
 
-            {waitingType !== null && (
+            {waitingType !== null && !uiHidden && (
               <HudLayer
                 currentScene={currentScene}
                 vars={vars}

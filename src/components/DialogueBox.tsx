@@ -34,6 +34,7 @@ interface DialogueBoxProps {
   onOpenLoad: () => void;
   onQuickSave?: () => void;
   onQuickLoad?: () => void;
+  onHideUi?: () => void;
   hasQuickSave?: boolean;
   ref?: Ref<DialogueBoxHandle>;
 }
@@ -143,6 +144,7 @@ export default function DialogueBox({
   onOpenLoad,
   onQuickSave,
   onQuickLoad,
+  onHideUi,
   hasQuickSave = false,
   ref
 }: DialogueBoxProps) {
@@ -309,7 +311,7 @@ export default function DialogueBox({
               e.currentTarget.blur();
               onOpenBacklog();
             }}
-            title="Histórico de falas (Tecla H)"
+            title="Histórico de falas (Tecla L)"
           >
             Histórico
           </button>
@@ -360,6 +362,19 @@ export default function DialogueBox({
               title="Quick Load instantâneo (Tecla F9)"
             >
               Q.Load
+            </button>
+          )}
+          {onHideUi && (
+            <button
+              type="button"
+              className="vn-quick-btn"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                onHideUi();
+              }}
+              title="Esconder interface para apreciar o cenário/CG (Tecla H)"
+            >
+              👁 UI
             </button>
           )}
         </div>

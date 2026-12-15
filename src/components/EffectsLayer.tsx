@@ -6,6 +6,7 @@ interface EffectsLayerProps {
   position: "back" | "front";
   activeOverlays: OverlayId[];
   activeFx?: FxTriggerEvent | null;
+  disableFlashes?: boolean;
 }
 
 const GEO_PARTICLES = Array.from({ length: 10 }, (_, idx) => idx);
@@ -35,7 +36,8 @@ const REQUEST_STREAKS = [
 export default function EffectsLayer({
   position,
   activeOverlays,
-  activeFx
+  activeFx,
+  disableFlashes = false
 }: EffectsLayerProps) {
   const hasOverlay = (id: OverlayId) => activeOverlays.includes(id);
 
@@ -99,7 +101,9 @@ export default function EffectsLayer({
           </div>
         )}
 
-        {hasOverlay("neonFlicker") && <div className="vfx-overlay vfx-neon-flicker" />}
+        {hasOverlay("neonFlicker") && !disableFlashes && (
+          <div className="vfx-overlay vfx-neon-flicker" />
+        )}
 
         {hasOverlay("requestStreaks") && (
           <div className="vfx-overlay vfx-request-streaks">
@@ -153,10 +157,14 @@ export default function EffectsLayer({
 
   return (
     <div className="layer vfx-layer-front" aria-hidden="true">
-      {hasOverlay("alertStrobe") && <div className="vfx-overlay vfx-alert-strobe" />}
+      {hasOverlay("alertStrobe") && (
+        <div
+          className={`vfx-overlay vfx-alert-strobe ${disableFlashes ? "is-static-safe" : ""}`.trim()}
+        />
+      )}
       {hasOverlay("scanlines") && <div className="vfx-overlay vfx-scanlines" />}
 
-      {activeFx && activeFx.effect === "flash" && (
+      {activeFx && activeFx.effect === "flash" && !disableFlashes && (
         <div key={activeFx.id} className="vfx-instant-flash" style={fxStyle} />
       )}
 
@@ -168,7 +176,7 @@ export default function EffectsLayer({
         <div key={activeFx.id} className="vfx-instant-border-pulse" style={fxStyle} />
       )}
 
-      {activeFx && activeFx.effect === "glitch" && (
+      {activeFx && activeFx.effect === "glitch" && !disableFlashes && (
         <div key={activeFx.id} className="vfx-instant-glitch" style={fxStyle} />
       )}
 

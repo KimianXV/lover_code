@@ -5,6 +5,11 @@ import type { AnimType, SlotId, SpriteFxType } from "@/schemas/storySchema";
 
 const SLOT_ORDER: SlotId[] = ["left", "center", "right"];
 const EXIT_DURATION_MS = 320;
+const IDLE_DELAYS: Record<SlotId, string> = {
+  left: "0s",
+  center: "1.15s",
+  right: "2.25s"
+};
 
 interface RenderedSlotEntry {
   id: string;
@@ -19,17 +24,33 @@ interface CharacterLayerProps {
   characters: StageSlots;
   lastExitAnims: SlotExitAnims;
   activeSpeakerId: string;
+  reduceMotion?: boolean;
+}
+
+function getBlinkClosedFace(exprKey: string, charId: string): string {
+  if (exprKey === "corado") return "( //˘ ‿ ˘// )";
+  if (exprKey === "feliz") return "( ˘ ▽ ˘ )";
+  if (exprKey === "triste") return "( ´- ︵ -` )";
+  if (exprKey === "bravo") return "( > ‸ < )";
+  if (charId === "js") return "( - _ - )";
+  return "( - ‿ - )";
 }
 
 export default function CharacterLayer({
   characters,
   lastExitAnims,
-  activeSpeakerId
+  activeSpeakerId,
+  reduceMotion = false
 }: CharacterLayerProps) {
   const [renderedSlots, setRenderedSlots] = useState<Record<SlotId, RenderedSlotEntry | null>>({
     left: null,
     center: null,
     right: null
+  });
+  const [blinkingSlots, setBlinkingSlots] = useState<Record<SlotId, boolean>>({
+    left: false,
+    center: false,
+    right: false
   });
   const exitTimersRef = useRef<Partial<Record<SlotId, ReturnType<typeof setTimeout>>>>({});
 
@@ -100,6 +121,41 @@ export default function CharacterLayer({
     };
   }, []);
 
+  // Etapa 10.6: Piscar automático natural dos personagens em idle
+  useEffect(() => {
+    if (reduceMotion) {
+      setBlinkingSlots({ left: false, center: false, right: false });
+      return undefined;
+    }
+
+    const activeTimers: Array<ReturnType<typeof setTimeout>> = [];
+    let cancelled = false;
+
+    const scheduleBlinkForSlot = (slot: SlotId, initialOffsetMs: number) => {
+      const waitMs = initialOffsetMs + 3000 + Math.floor(Math.random() * 2600);
+      const t1 = setTimeout(() => {
+        if (cancelled) return;
+        setBlinkingSlots((prev) => ({ ...prev, [slot]: true }));
+        const t2 = setTimeout(() => {
+          if (cancelled) return;
+          setBlinkingSlots((prev) => ({ ...prev, [slot]: false }));
+          scheduleBlinkForSlot(slot, 0);
+        }, 145);
+        activeTimers.push(t2);
+      }, waitMs);
+      activeTimers.push(t1);
+    };
+
+    scheduleBlinkForSlot("left", 400);
+    scheduleBlinkForSlot("center", 1300);
+    scheduleBlinkForSlot("right", 2200);
+
+    return () => {
+      cancelled = true;
+      activeTimers.forEach((t) => clearTimeout(t));
+    };
+  }, [reduceMotion]);
+
   const hasActiveSpeakerOnStage = Boolean(
     activeSpeakerId &&
       SLOT_ORDER.some((slot) => {
@@ -149,46 +205,55 @@ export default function CharacterLayer({
         const hasBlush =
           spriteFx === "blush" || spriteFx === "deepBlush" || exprKey === "corado";
         const isDeepBlush = spriteFx === "deepBlush";
+        const displayedFace =
+          blinkingSlots[slot] && !reduceMotion && exprKey !== "surpreso"
+            ? getBlinkClosedFace(exprKey, entry.id)
+            : exprData.face;
 
         return (
           <div key={slot} id={`slot-${slot}`} className="char-slot" data-slot={slot}>
             <div
-              key={entry.mountKey}
-              className={`char-sprite ${animClass} ${stateClass} ${spriteFx === "floatHat" ? "has-float-hat" : ""}`.trim()}
-              data-char={entry.id}
-              data-slot={slot}
-              data-expression={exprKey}
-              data-sprite-fx={spriteFx}
-              style={customVars}
+              className="char-idle-breathe"
+              style={{ "--idle-delay": IDLE_DELAYS[slot] } as CSSProperties}
             >
-              {spriteFx === "floatHat" && (
-                <div className="char-floating-hat" aria-hidden="true">
-                  <div className="hat-crown" />
-                  <div className="hat-brim" />
-                  <span className="hat-code-tag">top: -3px;</span>
-                </div>
-              )}
-
-              <div className="char-avatar-head">
-                <span className="char-face">{exprData.face}</span>
-                {hasBlush && (
-                  <span
-                    className={`char-blush-marks ${isDeepBlush ? "is-deep" : ""}`.trim()}
-                    aria-hidden="true"
-                  >
-                    <span>{"///"}</span>
-                    <span>{"///"}</span>
-                  </span>
+              <div
+                key={entry.mountKey}
+                className={`char-sprite ${animClass} ${stateClass} ${spriteFx === "floatHat" ? "has-float-hat" : ""}`.trim()}
+                data-char={entry.id}
+                data-slot={slot}
+                data-expression={exprKey}
+                data-sprite-fx={spriteFx}
+                style={customVars}
+              >
+                {spriteFx === "floatHat" && (
+                  <div className="char-floating-hat" aria-hidden="true">
+                    <div className="hat-crown" />
+                    <div className="hat-brim" />
+                    <span className="hat-code-tag">top: -3px;</span>
+                  </div>
                 )}
+
+                <div className="char-avatar-head">
+                  <span className="char-face">{displayedFace}</span>
+                  {hasBlush && (
+                    <span
+                      className={`char-blush-marks ${isDeepBlush ? "is-deep" : ""}`.trim()}
+                      aria-hidden="true"
+                    >
+                      <span>{"///"}</span>
+                      <span>{"///"}</span>
+                    </span>
+                  )}
+                </div>
+
+                <span className="char-sprite-code">{code}</span>
+
+                <span className="char-expression-badge">{exprData.label}</span>
+
+                <span className="char-sprite-role">
+                  {name} — {role}
+                </span>
               </div>
-
-              <span className="char-sprite-code">{code}</span>
-
-              <span className="char-expression-badge">{exprData.label}</span>
-
-              <span className="char-sprite-role">
-                {name} — {role}
-              </span>
             </div>
           </div>
         );

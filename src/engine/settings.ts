@@ -1,4 +1,6 @@
 export type TextSpeedPreset = "lento" | "normal" | "rapido" | "instantaneo";
+export type ShakeIntensityPreset = "off" | "subtle" | "normal";
+export type FontSizePreset = "pequeno" | "medio" | "grande";
 
 export interface GameSettings {
   textSpeed: TextSpeedPreset;
@@ -6,6 +8,12 @@ export interface GameSettings {
   sfxVolume: number; // 0 a 100
   voiceVolume: number; // 0 a 100 (Etapa 10.2: blips de voz por personagem)
   fullscreen: boolean;
+  // Etapa 10.6: Acessibilidade e personalização visual
+  reduceMotion: boolean;
+  disableFlashes: boolean;
+  shakeIntensity: ShakeIntensityPreset;
+  fontSize: FontSizePreset;
+  dialogueOpacity: number; // 40 a 100 (%)
 }
 
 export const SETTINGS_STORAGE_KEY = "loverCode.settings.v1";
@@ -16,16 +24,30 @@ export const DEFAULT_SETTINGS: GameSettings = {
   bgmVolume: 70,
   sfxVolume: 80,
   voiceVolume: 65,
-  fullscreen: false
+  fullscreen: false,
+  reduceMotion: false,
+  disableFlashes: false,
+  shakeIntensity: "normal",
+  fontSize: "medio",
+  dialogueOpacity: 92
 };
 
 const VALID_SPEEDS: readonly TextSpeedPreset[] = ["lento", "normal", "rapido", "instantaneo"];
+const VALID_SHAKES: readonly ShakeIntensityPreset[] = ["off", "subtle", "normal"];
+const VALID_FONTS: readonly FontSizePreset[] = ["pequeno", "medio", "grande"];
 
 export function clampVolume(value: unknown, fallback: number): number {
   if (value === undefined || value === null) return fallback;
   const num = Number(value);
   if (Number.isNaN(num)) return fallback;
   return Math.max(0, Math.min(100, Math.round(num)));
+}
+
+export function clampRange(value: unknown, min: number, max: number, fallback: number): number {
+  if (value === undefined || value === null) return fallback;
+  const num = Number(value);
+  if (Number.isNaN(num)) return fallback;
+  return Math.max(min, Math.min(max, Math.round(num)));
 }
 
 export function normalizeSettings(raw: unknown): GameSettings {
@@ -39,12 +61,29 @@ export function normalizeSettings(raw: unknown): GameSettings {
     ? (speedCandidate as TextSpeedPreset)
     : DEFAULT_SETTINGS.textSpeed;
 
+  const shakeCandidate = obj.shakeIntensity;
+  const shakeIntensity: ShakeIntensityPreset = VALID_SHAKES.includes(
+    shakeCandidate as ShakeIntensityPreset
+  )
+    ? (shakeCandidate as ShakeIntensityPreset)
+    : DEFAULT_SETTINGS.shakeIntensity;
+
+  const fontCandidate = obj.fontSize;
+  const fontSize: FontSizePreset = VALID_FONTS.includes(fontCandidate as FontSizePreset)
+    ? (fontCandidate as FontSizePreset)
+    : DEFAULT_SETTINGS.fontSize;
+
   return {
     textSpeed,
     bgmVolume: clampVolume(obj.bgmVolume, DEFAULT_SETTINGS.bgmVolume),
     sfxVolume: clampVolume(obj.sfxVolume, DEFAULT_SETTINGS.sfxVolume),
     voiceVolume: clampVolume(obj.voiceVolume, DEFAULT_SETTINGS.voiceVolume),
-    fullscreen: Boolean(obj.fullscreen)
+    fullscreen: Boolean(obj.fullscreen),
+    reduceMotion: Boolean(obj.reduceMotion),
+    disableFlashes: Boolean(obj.disableFlashes),
+    shakeIntensity,
+    fontSize,
+    dialogueOpacity: clampRange(obj.dialogueOpacity, 40, 100, DEFAULT_SETTINGS.dialogueOpacity)
   };
 }
 
@@ -61,6 +100,17 @@ export function textSpeedToMs(speed: TextSpeedPreset): number {
       return 12;
     case "instantaneo":
       return 0;
+  }
+}
+
+export function fontSizeToScale(size: FontSizePreset): number {
+  switch (size) {
+    case "pequeno":
+      return 0.9;
+    case "medio":
+      return 1;
+    case "grande":
+      return 1.15;
   }
 }
 
