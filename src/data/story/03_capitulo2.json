@@ -92,9 +92,10 @@
         "char": "js",
         "slot": "right",
         "expression": "corado",
+        "spriteFx": "blush",
         "anim": "fade"
       },
-      { "type": "wait", "ms": 700 },
+      { "type": "wait", "ms": 1200 },
       {
         "type": "say",
         "text": "Jared Scott abriu a boca para retrucar, pronto para disparar uma lógica implacável, mas travou ao ver o sorriso dela. O silêncio na sala durou três segundos eternos. As pontas das orelhas dele ficaram levemente avermelhadas sob o capuz."
@@ -117,6 +118,7 @@
         "char": "css",
         "slot": "center",
         "expression": "corado",
+        "spriteFx": "blush",
         "anim": "fade"
       },
       { "type": "fx", "effect": "heartbeat", "duration": 780 },

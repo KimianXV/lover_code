@@ -23,6 +23,14 @@ const RAIN_COLUMNS = [
   "const love = 1"
 ];
 const SPARKLE_ITEMS = Array.from({ length: 10 }, (_, idx) => idx);
+const REQUEST_STREAKS = [
+  "GET /webopolis/avenue HTTP/2",
+  "POST /events/async 200 OK",
+  "WS://grid.column/fast",
+  "PATCH /dom/layout 1000req/s",
+  "GET /components/crowd",
+  "await Promise.race(traffic)"
+];
 
 export default function EffectsLayer({
   position,
@@ -92,6 +100,26 @@ export default function EffectsLayer({
         )}
 
         {hasOverlay("neonFlicker") && <div className="vfx-overlay vfx-neon-flicker" />}
+
+        {hasOverlay("requestStreaks") && (
+          <div className="vfx-overlay vfx-request-streaks">
+            {REQUEST_STREAKS.map((reqText, idx) => (
+              <span
+                key={idx}
+                className={`request-streak-line ${idx % 2 === 1 ? "is-reverse" : ""}`}
+                style={
+                  {
+                    "--rs-top": `${22 + idx * 10}%`,
+                    "--rs-delay": `${(idx * 0.28).toFixed(2)}s`,
+                    "--rs-dur": `${1.35 + (idx % 3) * 0.35}s`
+                  } as CSSProperties
+                }
+              >
+                {reqText}
+              </span>
+            ))}
+          </div>
+        )}
 
         {hasOverlay("sparkles") && (
           <div className="vfx-overlay vfx-sparkles">

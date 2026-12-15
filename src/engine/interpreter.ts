@@ -15,6 +15,7 @@ import type {
   SetDescriptor,
   SetOp,
   SlotId,
+  SpriteFxType,
   StoryCommand,
   StoryData
 } from "@/schemas/storySchema";
@@ -23,6 +24,7 @@ export interface StageCharacterState {
   id: string;
   expression: string;
   anim: AnimType;
+  spriteFx?: SpriteFxType;
 }
 
 export type StageSlots = Record<SlotId, StageCharacterState | null>;
@@ -360,7 +362,7 @@ export function placeCharacterOnState(
   state: EngineState,
   charId: string,
   slotName: SlotId = "center",
-  options: { expression?: string; anim?: AnimType } = {}
+  options: { expression?: string; anim?: AnimType; spriteFx?: SpriteFxType } = {}
 ): EngineState {
   const normalizedChar = charId.toLowerCase();
   const nextCharacters: StageSlots = { ...state.characters };
@@ -374,10 +376,18 @@ export function placeCharacterOnState(
     }
   });
 
+  const nextSpriteFx =
+    options.spriteFx !== undefined
+      ? options.spriteFx
+      : prevInTarget?.id === normalizedChar
+        ? prevInTarget.spriteFx
+        : undefined;
+
   nextCharacters[slotName] = {
     id: normalizedChar,
     expression: options.expression || prevInTarget?.expression || "neutro",
-    anim: options.anim || "fade"
+    anim: options.anim || "fade",
+    ...(nextSpriteFx && nextSpriteFx !== "none" ? { spriteFx: nextSpriteFx } : {})
   };
 
   return {
@@ -429,7 +439,8 @@ export function clearCharactersFromState(
 export function updateCharacterExpressionInState(
   state: EngineState,
   charId: string,
-  expression: string
+  expression?: string,
+  spriteFx?: SpriteFxType
 ): EngineState {
   const normalizedChar = charId.toLowerCase();
   const nextCharacters: StageSlots = { ...state.characters };
@@ -438,7 +449,18 @@ export function updateCharacterExpressionInState(
   (["left", "center", "right"] as const).forEach((pos) => {
     const existing = nextCharacters[pos];
     if (existing && existing.id === normalizedChar) {
-      nextCharacters[pos] = { ...existing, expression };
+      const updated: StageCharacterState = {
+        ...existing,
+        expression: expression || existing.expression
+      };
+      if (spriteFx !== undefined) {
+        if (spriteFx === "none") {
+          delete updated.spriteFx;
+        } else {
+          updated.spriteFx = spriteFx;
+        }
+      }
+      nextCharacters[pos] = updated;
       changed = true;
     }
   });
@@ -700,7 +722,8 @@ export function runUntilInteractive(
         state.activeCg = null;
         state = placeCharacterOnState(state, cmd.char, cmd.slot || "center", {
           expression: cmd.expression,
-          anim: cmd.anim || "fade"
+          anim: cmd.anim || "fade",
+          spriteFx: cmd.spriteFx
         });
         break;
       }
@@ -772,8 +795,8 @@ export function runUntilInteractive(
 
       case "say": {
         const { speaker, color, charKey } = resolveSpeaker(cmd, charactersCatalog);
-        if (charKey && cmd.expression) {
-          state = updateCharacterExpressionInState(state, charKey, cmd.expression);
+        if (charKey && (cmd.expression || cmd.spriteFx !== undefined)) {
+          state = updateCharacterExpressionInState(state, charKey, cmd.expression, cmd.spriteFx);
         }
         const nextLineId = state.lineCounter + 1;
         const resolvedText = interpolateText(state.vars, cmd.text);

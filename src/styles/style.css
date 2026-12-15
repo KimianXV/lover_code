@@ -2169,6 +2169,172 @@ body,
   animation: vfxNeonPulse 2.6s ease-in-out infinite;
 }
 
+/* Etapa 10.4 — Overlay: requestStreaks (multidão de requisições velozes na metrópole) */
+.request-streak-line {
+  position: absolute;
+  top: var(--rs-top, 50%);
+  left: -38%;
+  padding: 0.15em 1.2em;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: clamp(0.58rem, 0.88vw, 0.76rem);
+  white-space: nowrap;
+  color: rgba(165, 243, 252, 0.88);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(56, 189, 248, 0.28) 45%,
+    rgba(244, 114, 182, 0.42) 85%,
+    transparent 100%
+  );
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.32);
+  opacity: 0;
+  animation: requestStreakRight var(--rs-dur, 1.5s) linear var(--rs-delay, 0s) infinite;
+}
+
+.request-streak-line.is-reverse {
+  left: auto;
+  right: -38%;
+  animation-name: requestStreakLeft;
+}
+
+@keyframes requestStreakRight {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(175vw);
+    opacity: 0;
+  }
+}
+
+@keyframes requestStreakLeft {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(-175vw);
+    opacity: 0;
+  }
+}
+
+/* Etapa 10.4 — Chapéu flutuando "três pixels acima" e níveis de rubor nos sprites */
+.char-sprite.has-float-hat {
+  overflow: visible;
+}
+
+.char-floating-hat {
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  animation: hatFloatThreePx 2.2s ease-in-out infinite;
+}
+
+.hat-crown {
+  width: clamp(32px, 4.4vw, 52px);
+  height: clamp(12px, 1.7vw, 20px);
+  border-radius: 18px 18px 3px 3px;
+  background: linear-gradient(135deg, #fbcfe8 0%, #f472b6 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.82);
+  border-bottom: 3px solid #60a5fa;
+}
+
+.hat-brim {
+  width: clamp(54px, 7.2vw, 84px);
+  height: 6px;
+  margin-top: -1px;
+  border-radius: 999px;
+  background: #fbcfe8;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 14px rgba(244, 114, 182, 0.45);
+}
+
+.hat-code-tag {
+  margin-top: 2px;
+  padding: 0.05em 0.4em;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(147, 197, 253, 0.5);
+  font-family: var(--font-mono);
+  font-size: clamp(0.48rem, 0.72vw, 0.62rem);
+  color: #93c5fd;
+}
+
+@keyframes hatFloatThreePx {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(-3px) rotate(-2deg);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-13px) rotate(3deg);
+  }
+}
+
+.char-avatar-head {
+  position: relative;
+}
+
+.char-blush-marks {
+  position: absolute;
+  bottom: 18%;
+  left: 10%;
+  right: 10%;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: clamp(0.5rem, 0.8vw, 0.68rem);
+  color: #fb7185;
+  text-shadow: 0 0 8px rgba(251, 113, 133, 0.85);
+  pointer-events: none;
+  animation: blushSoftPulse 1.6s ease-in-out infinite;
+}
+
+.char-blush-marks.is-deep {
+  color: #ff0000;
+  text-shadow:
+    0 0 10px rgba(255, 0, 0, 0.95),
+    0 0 18px rgba(251, 113, 133, 0.85);
+  animation-duration: 0.85s;
+}
+
+.char-sprite[data-sprite-fx="deepBlush"] .char-avatar-head {
+  background: rgba(239, 68, 68, 0.46);
+  border-color: rgba(255, 77, 109, 0.92);
+  box-shadow:
+    inset 0 0 22px rgba(255, 0, 0, 0.65),
+    0 0 20px rgba(255, 0, 0, 0.55);
+}
+
+@keyframes blushSoftPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 @keyframes vfxNeonPulse {
   0%,
   100% {

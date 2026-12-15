@@ -39,6 +39,7 @@
         "expression": "surpreso",
         "anim": "fade"
       },
+      { "type": "overlay", "id": "requestStreaks", "action": "start" },
       {
         "type": "say",
         "char": "css",
@@ -52,6 +53,7 @@
         "text": "(Colocando um braço protetor ao redor dos ombros dela, mantendo o passo firme) Fica perto de mim. Enquanto estivermos juntos, a nossa estrutura não quebra. Vamos só atravessar essa praça e procurar o endereço do nosso novo estúdio."
       },
       { "type": "hide", "all": true, "anim": "fade" },
+      { "type": "overlay", "id": "requestStreaks", "action": "stop" },
       { "type": "cg", "id": "esbarrao_jared" },
       { "type": "sfx", "sfx": "cupDrop" },
       { "type": "fx", "effect": "shake", "intensity": "strong", "duration": 580 },
@@ -63,6 +65,7 @@
       { "type": "fx", "effect": "flash", "duration": 420 },
       { "type": "bgm", "track": "js_encounter" },
       { "type": "filter", "preset": "freeze", "duration": 220 },
+      { "type": "wait", "ms": 480 },
       {
         "type": "say",
         "text": "O copo de café expresso duplo voou e espirrou no peito do estranho.{pause=450} {speed=slow}O tempo inteiro na praça pareceu congelar por um milissegundo.{/speed}"
@@ -108,10 +111,19 @@
         "type": "say",
         "char": "css",
         "expression": "corado",
-        "text": "(Entrando em pânico instantâneo, o rosto {color=#ff4d6d}vermelho como #FF0000{/color}) {shake}E-eu sinto muito! De verdade!{/shake} Deixa que eu limpo, eu posso mudar a cor, aplicar um filtro, esconder a opacidade—!"
+        "spriteFx": "deepBlush",
+        "text": "(Entrando em pânico instantâneo, o rosto {color=#FF0000}vermelho como #FF0000{/color}) {shake}E-eu sinto muito! De verdade!{/shake} Deixa que eu limpo, eu posso mudar a cor, aplicar um filtro, esconder a opacidade—!"
       },
       { "type": "camera", "zoom": 1.18, "focus": "right", "duration": 550 },
       { "type": "fx", "effect": "heartbeat", "duration": 780 },
+      {
+        "type": "show",
+        "char": "css",
+        "slot": "center",
+        "expression": "corado",
+        "spriteFx": "blush",
+        "anim": "fade"
+      },
       {
         "type": "say",
         "text": "Ela tentou limpar a blusa dele com as mãos trêmulas, mas acabou apenas espalhando a mancha e quase perdendo o equilíbrio de novo. Antes que ela caísse no asfalto, a mão de Jared Scott disparou com reflexos absurdos, segurando o pulso dela com firmeza para estabilizá-la."

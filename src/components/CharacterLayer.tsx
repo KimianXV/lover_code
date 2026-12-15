@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { CHARACTERS_DATA } from "@/data";
 import type { SlotExitAnims, StageSlots } from "@/engine/interpreter";
-import type { AnimType, SlotId } from "@/schemas/storySchema";
+import type { AnimType, SlotId, SpriteFxType } from "@/schemas/storySchema";
 
 const SLOT_ORDER: SlotId[] = ["left", "center", "right"];
 const EXIT_DURATION_MS = 320;
@@ -10,6 +10,7 @@ interface RenderedSlotEntry {
   id: string;
   expression: string;
   anim: AnimType;
+  spriteFx?: SpriteFxType;
   isExiting: boolean;
   mountKey: string;
 }
@@ -52,6 +53,7 @@ export default function CharacterLayer({
               id: incoming.id,
               expression: incoming.expression || "neutro",
               anim: incoming.anim || "fade",
+              spriteFx: incoming.spriteFx,
               isExiting: false,
               mountKey: isSameCharacter ? current.mountKey : `${incoming.id}-${Date.now()}`
             }
@@ -143,18 +145,41 @@ export default function CharacterLayer({
           "--expr-color": exprData.moodColor || color
         } as CSSProperties;
 
+        const spriteFx = entry.spriteFx || "none";
+        const hasBlush =
+          spriteFx === "blush" || spriteFx === "deepBlush" || exprKey === "corado";
+        const isDeepBlush = spriteFx === "deepBlush";
+
         return (
           <div key={slot} id={`slot-${slot}`} className="char-slot" data-slot={slot}>
             <div
               key={entry.mountKey}
-              className={`char-sprite ${animClass} ${stateClass}`.trim()}
+              className={`char-sprite ${animClass} ${stateClass} ${spriteFx === "floatHat" ? "has-float-hat" : ""}`.trim()}
               data-char={entry.id}
               data-slot={slot}
               data-expression={exprKey}
+              data-sprite-fx={spriteFx}
               style={customVars}
             >
+              {spriteFx === "floatHat" && (
+                <div className="char-floating-hat" aria-hidden="true">
+                  <div className="hat-crown" />
+                  <div className="hat-brim" />
+                  <span className="hat-code-tag">top: -3px;</span>
+                </div>
+              )}
+
               <div className="char-avatar-head">
                 <span className="char-face">{exprData.face}</span>
+                {hasBlush && (
+                  <span
+                    className={`char-blush-marks ${isDeepBlush ? "is-deep" : ""}`.trim()}
+                    aria-hidden="true"
+                  >
+                    <span>{"///"}</span>
+                    <span>{"///"}</span>
+                  </span>
+                )}
               </div>
 
               <span className="char-sprite-code">{code}</span>

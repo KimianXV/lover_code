@@ -30,6 +30,7 @@
         "char": "css",
         "slot": "center",
         "expression": "surpreso",
+        "spriteFx": "floatHat",
         "anim": "fade"
       },
       {
@@ -81,13 +82,15 @@
       { "type": "sfx", "sfx": "woodKnock" },
       { "type": "sfx", "sfx": "morningBirds" },
       { "type": "cg", "id": "despertar_visao" },
+      { "type": "filter", "preset": "blur", "duration": 200 },
       { "type": "fx", "effect": "blink", "duration": 820 },
       {
         "type": "say",
         "text": "{speed=slow}Criss entreabriu os olhos devagar,{/speed} enroscada nos lençóis. O quarto simples, cheirando a lavanda e terra molhada, começou a ganhar foco ao seu redor..."
       },
+      { "type": "filter", "preset": "none", "duration": 500 },
       { "type": "cg", "id": "despertar_heather" },
-      { "type": "filter", "preset": "warm", "duration": 500 },
+      { "type": "filter", "preset": "warm", "duration": 550 },
       { "type": "overlay", "id": "goldenDust", "action": "start" },
       {
         "type": "say",
@@ -138,6 +141,7 @@
         "char": "css",
         "slot": "right",
         "expression": "corado",
+        "spriteFx": "blush",
         "anim": "fade"
       },
       { "type": "fx", "effect": "heartbeat", "duration": 750 },

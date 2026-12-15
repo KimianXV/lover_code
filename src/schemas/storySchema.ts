@@ -42,18 +42,24 @@ export type FxEffectType = z.infer<typeof FxEffectSchema>;
 export const FxIntensitySchema = z.enum(["soft", "normal", "strong"]);
 export type FxIntensity = z.infer<typeof FxIntensitySchema>;
 
-// Overlays atmosféricos persistentes (Etapa 10.1)
+// Overlays atmosféricos persistentes (Etapas 10.1 / 10.4)
 export const OVERLAY_IDS_LIST = [
   "geoShapes",
   "goldenDust",
   "dataRain",
   "neonFlicker",
+  "requestStreaks",
   "alertStrobe",
   "scanlines",
   "sparkles"
 ] as const;
 export const OverlayIdSchema = z.enum(OVERLAY_IDS_LIST);
 export type OverlayId = z.infer<typeof OverlayIdSchema>;
+
+// Efeitos visuais específicos no sprite do personagem (Etapa 10.4)
+export const SPRITE_FX_LIST = ["none", "floatHat", "blush", "deepBlush"] as const;
+export const SpriteFxSchema = z.enum(SPRITE_FX_LIST);
+export type SpriteFxType = z.infer<typeof SpriteFxSchema>;
 
 export const OverlayActionSchema = z.enum(["start", "stop", "clear"]);
 export type OverlayAction = z.infer<typeof OverlayActionSchema>;
@@ -260,6 +266,7 @@ export type StoryCommand =
       slot?: SlotId;
       expression?: string;
       anim?: AnimType;
+      spriteFx?: SpriteFxType;
       _note?: string;
     }
   | {
@@ -277,6 +284,7 @@ export type StoryCommand =
       speaker?: string;
       color?: string;
       expression?: string;
+      spriteFx?: SpriteFxType;
       text: string;
       _note?: string;
     }
@@ -404,6 +412,7 @@ export const StoryCommandSchema: z.ZodType<StoryCommand> = z.lazy(() =>
         slot: SlotSchema.optional(),
         expression: z.string().min(1).optional(),
         anim: AnimSchema.optional(),
+        spriteFx: SpriteFxSchema.optional(),
         _note: z.string().optional()
       }),
 
@@ -423,6 +432,7 @@ export const StoryCommandSchema: z.ZodType<StoryCommand> = z.lazy(() =>
         speaker: z.string().optional(),
         color: z.string().optional(),
         expression: z.string().min(1).optional(),
+        spriteFx: SpriteFxSchema.optional(),
         text: z.string(),
         _note: z.string().optional()
       }),
