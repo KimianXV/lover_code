@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.2.0",
   "type": "module",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite",
     "generate:audio": "tsx scripts/generate-audio.ts",
@@ -12,7 +13,33 @@
     "test": "vitest run",
     "prebuild": "npm run validate && npm run typecheck",
     "build": "vite build",
+    "build:exe": "npm run build && electron-builder --win portable",
+    "build:launcher": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe /nologo /target:winexe /optimize+ /out:\"Lover Code.exe\" launcher\\LoverCodeLauncher.cs",
     "preview": "vite preview"
+  },
+  "build": {
+    "appId": "com.lovercode.vn",
+    "productName": "Lover Code",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "LoverCode-Portable-${version}.exe"
+    }
   },
   "dependencies": {
     "react": "^19.0.0",
@@ -25,6 +52,8 @@
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
     "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "eslint": "^9.21.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "globals": "^16.0.0",

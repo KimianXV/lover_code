@@ -44,4 +44,26 @@ npm run typecheck    # Verifica tipos TypeScript (strict)
 npm run lint         # Executa ESLint
 npm test             # Roda a suíte de testes unitários com Vitest
 npm run build        # Valida, checa tipos e gera o build de produção
+npm run build:launcher # Recompila o executável inicializador "Lover Code.exe" (Windows)
+```
+
+---
+
+## Executável para Inicializar o Programa
+
+### 1. Lançador Direto (`Lover Code.exe`) — Já incluído
+Na raiz do projeto há o arquivo **`Lover Code.exe`** (compilado a partir de `launcher/LoverCodeLauncher.cs`). Ao dar duplo clique:
+- Inicia o servidor local em segundo plano (sem abrir janela de terminal);
+- Abre o jogo em uma janela dedicada estilo aplicativo (via Edge/Chrome `--app`);
+- Encerra o servidor automaticamente quando você fecha a janela do jogo.
+
+> **Requisito:** Node.js e `node_modules` instalados na máquina (usa `dist/` via `vite preview` se já houver build, ou `npm run dev` automaticamente).
+
+### 2. Executável 100% Standalone (para distribuir sem Node.js)
+Para gerar um `.exe` portátil com Chromium embutido que rode em qualquer PC Windows sem precisar de Node.js, o projeto já inclui `electron/main.cjs`. Basta instalar o Electron + `electron-builder`, gerar o build e empacotar:
+
+```bash
+npm install -D electron electron-builder
+npm run build
+npx electron-builder --win portable --config.main=electron/main.cjs --config.files="dist/**/*" --config.files="electron/**/*"
 ```
