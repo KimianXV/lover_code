@@ -206,6 +206,13 @@ export function useStoryEngine(storyData: StoryData) {
     setEngineState(createInitialEngineState(storyData, CHARACTERS_DATA, undefined, CUTSCENES_DATA));
   }, [storyData]);
 
+  const startStoryAtScene = useCallback(
+    (sceneId: string) => {
+      setEngineState(createInitialEngineState(storyData, CHARACTERS_DATA, sceneId, CUTSCENES_DATA));
+    },
+    [storyData]
+  );
+
   const restoreState = useCallback((savedState: EngineState) => {
     setEngineState(normalizeEngineState(savedState));
   }, []);
@@ -280,6 +287,7 @@ export function useStoryEngine(storyData: StoryData) {
     affectionEvents: engineState.affectionEvents,
     sfxEvents: engineState.sfxEvents,
     fxEvents: engineState.fxEvents,
+    noticeEvents: engineState.noticeEvents,
     history: engineState.history,
     vars: engineState.vars,
     setBackground,
@@ -297,6 +305,7 @@ export function useStoryEngine(storyData: StoryData) {
     advanceAfterCutscene,
     selectChoice,
     restartStory,
+    startStoryAtScene,
     restoreState,
     jumpToScene
   };

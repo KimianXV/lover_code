@@ -6,16 +6,21 @@ import {
   readNestedVar
 } from "@/engine/interpreter";
 import {
+  QUICKSAVE_SLOT_ID,
   SAVE_SLOTS_STORAGE_KEY,
   deleteSaveSlot,
   getMostRecentSave,
   loadAllSaves,
   loadFromSlot,
   loadReadLines,
+  loadStoryCompletedOnce,
   loadUnlockedCgs,
+  loadUnlockedProfiles,
+  markStoryCompletedOnce,
   saveReadLines,
   saveToSlot,
-  unlockCgIds
+  unlockCgIds,
+  unlockProfileIds
 } from "@/engine/saveSystem";
 import type { StoryData } from "@/schemas/storySchema";
 
@@ -119,5 +124,25 @@ describe("Sistema de Save/Load, Backlog e Linhas Lidas (Etapa 8)", () => {
     expect(unlocked.has("sonho_cascata")).toBe(true);
     expect(unlocked.has("expresso_deploy")).toBe(true);
     expect(unlocked.has("compilacao_equipe")).toBe(true);
+  });
+
+  it("suporta Quick Save (F5/F9), desbloqueio de Perfis e conclusão da história (Etapa 10.5)", () => {
+    const storage = createMemoryStorage();
+    const state = createInitialEngineState(SAMPLE_STORY, CHARACTERS_DATA);
+
+    saveToSlot(QUICKSAVE_SLOT_ID, state, storage, new Date("2026-12-15T12:00:00Z"));
+    const quickLoaded = loadFromSlot(QUICKSAVE_SLOT_ID, storage);
+    expect(quickLoaded).not.toBeNull();
+    expect(quickLoaded?.slotId).toBe(QUICKSAVE_SLOT_ID);
+
+    // Criss começa liberada; Heather e Jared liberam conforme avançam
+    expect(loadUnlockedProfiles(storage).has("css")).toBe(true);
+    expect(loadUnlockedProfiles(storage).has("js")).toBe(false);
+    unlockProfileIds(["html", "js"], storage);
+    expect(loadUnlockedProfiles(storage).has("js")).toBe(true);
+
+    expect(loadStoryCompletedOnce(storage)).toBe(false);
+    markStoryCompletedOnce(storage);
+    expect(loadStoryCompletedOnce(storage)).toBe(true);
   });
 });

@@ -1,5 +1,6 @@
 interface TitleScreenProps {
   hasSavedGame: boolean;
+  isStoryCompletedOnce: boolean;
   unlockedCgCount: number;
   totalCgCount: number;
   isMuted: boolean;
@@ -7,13 +8,17 @@ interface TitleScreenProps {
   onNewGame: () => void;
   onContinue: () => void;
   onOpenLoad: () => void;
+  onOpenChapterSelect: () => void;
   onOpenGallery: () => void;
+  onOpenMusicRoom: () => void;
+  onOpenProfiles: () => void;
   onOpenSettings: () => void;
   onOpenCredits: () => void;
 }
 
 export default function TitleScreen({
   hasSavedGame,
+  isStoryCompletedOnce,
   unlockedCgCount,
   totalCgCount,
   isMuted,
@@ -21,7 +26,10 @@ export default function TitleScreen({
   onNewGame,
   onContinue,
   onOpenLoad,
+  onOpenChapterSelect,
   onOpenGallery,
+  onOpenMusicRoom,
+  onOpenProfiles,
   onOpenSettings,
   onOpenCredits
 }: TitleScreenProps) {
@@ -85,27 +93,56 @@ export default function TitleScreen({
             <span className="menu-btn-hint">📂</span>
           </button>
 
-          <button
-            type="button"
-            className="menu-primary-btn"
-            onClick={onOpenGallery}
-            title="Ver ilustrações e momentos desbloqueados"
-          >
-            <span>Galeria de CGs</span>
-            <span className="menu-btn-hint">
-              {unlockedCgCount}/{totalCgCount}
-            </span>
-          </button>
+          <div className="title-extras-grid" role="group" aria-label="Extras e Capítulos">
+            <button
+              type="button"
+              className="title-extra-chip"
+              onClick={onOpenGallery}
+              title="Galeria de CGs desbloqueadas"
+            >
+              🖼 Galeria ({unlockedCgCount}/{totalCgCount})
+            </button>
 
-          <button type="button" className="menu-primary-btn" onClick={onOpenSettings}>
-            <span>Configurações</span>
-            <span className="menu-btn-hint">⚙</span>
-          </button>
+            <button
+              type="button"
+              className="title-extra-chip"
+              onClick={onOpenMusicRoom}
+              title="Ouvir trilha sonora"
+            >
+              🎵 Músicas
+            </button>
 
-          <button type="button" className="menu-primary-btn" onClick={onOpenCredits}>
-            <span>Créditos</span>
-            <span className="menu-btn-hint">✦</span>
-          </button>
+            <button
+              type="button"
+              className="title-extra-chip"
+              onClick={onOpenProfiles}
+              title="Fichas dos personagens"
+            >
+              🪪 Perfis
+            </button>
+
+            <button
+              type="button"
+              className="title-extra-chip"
+              onClick={onOpenChapterSelect}
+              title={
+                isStoryCompletedOnce
+                  ? "Escolher capítulo para iniciar"
+                  : "Conclua o Capítulo 2 uma vez para liberar"
+              }
+            >
+              {isStoryCompletedOnce ? "📑 Capítulos" : "🔒 Capítulos"}
+            </button>
+          </div>
+
+          <div className="title-bottom-row">
+            <button type="button" className="title-extra-chip" onClick={onOpenSettings}>
+              ⚙ Configurações
+            </button>
+            <button type="button" className="title-extra-chip" onClick={onOpenCredits}>
+              ✦ Créditos
+            </button>
+          </div>
         </nav>
       </div>
     </div>

@@ -80,6 +80,11 @@ export interface FxTriggerEvent {
   color?: string;
 }
 
+export interface ChoiceNoticeEvent {
+  id: number;
+  text: string;
+}
+
 export interface FilterState {
   preset: FilterPreset;
   duration: number;
@@ -142,6 +147,7 @@ export interface EngineState {
   affectionEvents: AffectionFeedbackEvent[];
   sfxEvents: SfxTriggerEvent[];
   fxEvents: FxTriggerEvent[];
+  noticeEvents: ChoiceNoticeEvent[];
   bgmOverride: string | null;
   history: BacklogEntry[];
   lineCounter: number;
@@ -196,6 +202,7 @@ export function normalizeEngineState(raw: EngineState): EngineState {
     affectionEvents: Array.isArray(cloned.affectionEvents) ? cloned.affectionEvents : [],
     sfxEvents: Array.isArray(cloned.sfxEvents) ? cloned.sfxEvents : [],
     fxEvents: Array.isArray(cloned.fxEvents) ? cloned.fxEvents : [],
+    noticeEvents: Array.isArray(cloned.noticeEvents) ? cloned.noticeEvents : [],
     bgmOverride: cloned.bgmOverride ?? null,
     history: Array.isArray(cloned.history) ? cloned.history : [],
     lineCounter: typeof cloned.lineCounter === "number" ? cloned.lineCounter : 0,
@@ -567,6 +574,7 @@ export function runUntilInteractive(
     affectionEvents: [...initialState.affectionEvents],
     sfxEvents: [...(initialState.sfxEvents || [])],
     fxEvents: [...(initialState.fxEvents || [])],
+    noticeEvents: [...(initialState.noticeEvents || [])],
     bgmOverride: initialState.bgmOverride ?? null,
     history: [...(initialState.history || [])]
   };
@@ -890,6 +898,7 @@ export function createInitialEngineState(
     affectionEvents: [],
     sfxEvents: [],
     fxEvents: [],
+    noticeEvents: [],
     bgmOverride: null,
     history: [],
     lineCounter: 0,
@@ -962,6 +971,19 @@ export function selectEngineChoice(
     currentState.feedbackCounter
   );
 
+  let finalCounter = nextCounter;
+  let nextNoticeEvents = currentState.noticeEvents || [];
+  if (option.notice) {
+    finalCounter += 1;
+    nextNoticeEvents = [
+      ...nextNoticeEvents,
+      {
+        id: finalCounter,
+        text: stripRichTextTags(interpolateText(nextVars, option.notice))
+      }
+    ].slice(-6);
+  }
+
   const choiceLogId = currentState.lineCounter + 1;
   const nextHistory: BacklogEntry[] = [
     ...(currentState.history || []),
@@ -970,7 +992,7 @@ export function selectEngineChoice(
       kind: "choice" as const,
       speaker: "Escolha",
       color: "#93c5fd",
-      text: option.displayText,
+      text: stripRichTextTags(option.displayText),
       lineKey: `choice:${currentState.currentScene ?? "unknown"}:${option.id}`
     }
   ].slice(-MAX_HISTORY_ENTRIES);
@@ -1014,7 +1036,8 @@ export function selectEngineChoice(
       choiceMenu: null,
       lineCounter: choiceLogId,
       history: nextHistory,
-      feedbackCounter: nextCounter,
+      feedbackCounter: finalCounter,
+      noticeEvents: nextNoticeEvents,
       affectionEvents:
         events.length > 0
           ? [...currentState.affectionEvents, ...events].slice(-8)

@@ -29,6 +29,7 @@ const MOCK_STORY: StoryData = {
         options: [
           {
             text: "Ajudar HTML (+2 HTML, -1 JS)",
+            notice: "Heather Marshall vai se lembrar disso.",
             set: { var: "rota", value: "html" },
             affection: { html: 2, js: -1 },
             jump: "segunda_etapa"
@@ -100,6 +101,8 @@ describe("Interpretador puro da Engine e Sistema de Afeição", () => {
 
     expect(readNestedVar(state.vars, "affection.html")).toBe(2);
     expect(readNestedVar(state.vars, "affection.js")).toBe(-1);
+    expect(state.noticeEvents).toHaveLength(1);
+    expect(state.noticeEvents[0].text).toBe("Heather Marshall vai se lembrar disso.");
     expect(state.affectionEvents).toHaveLength(2);
     expect(state.affectionEvents).toEqual(
       expect.arrayContaining([

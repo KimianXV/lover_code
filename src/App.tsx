@@ -3,7 +3,10 @@ import AffectionFeedback from "@/components/AffectionFeedback";
 import BackgroundLayer from "@/components/BackgroundLayer";
 import BacklogModal from "@/components/BacklogModal";
 import CgLayer from "@/components/CgLayer";
+import ChapterEndScreen from "@/components/ChapterEndScreen";
+import ChapterSelectModal from "@/components/ChapterSelectModal";
 import CharacterLayer from "@/components/CharacterLayer";
+import CharacterProfilesModal from "@/components/CharacterProfilesModal";
 import ChoiceOverlay from "@/components/ChoiceOverlay";
 import CreditsModal from "@/components/CreditsModal";
 import CutscenePlayer from "@/components/CutscenePlayer";
@@ -11,6 +14,7 @@ import DialogueBox, { type DialogueBoxHandle } from "@/components/DialogueBox";
 import EffectsLayer from "@/components/EffectsLayer";
 import GalleryModal from "@/components/GalleryModal";
 import HudLayer from "@/components/HudLayer";
+import MusicRoomModal from "@/components/MusicRoomModal";
 import PauseModal from "@/components/PauseModal";
 import SaveLoadModal from "@/components/SaveLoadModal";
 import SettingsModal from "@/components/SettingsModal";
@@ -18,17 +22,26 @@ import TitleCardOverlay from "@/components/TitleCardOverlay";
 import TitleScreen from "@/components/TitleScreen";
 import { AUDIO_DATA, CUTSCENES_DATA, STORY_DATA } from "@/data";
 import { AudioManager, resolveActiveBgmTrack } from "@/engine/audioManager";
-import type { ActiveChoiceOption, FxTriggerEvent } from "@/engine/interpreter";
+import {
+  readNestedVar,
+  type ActiveChoiceOption,
+  type FxTriggerEvent
+} from "@/engine/interpreter";
 import {
   AUTOSAVE_SLOT_ID,
+  QUICKSAVE_SLOT_ID,
   deleteSaveSlot,
   getMostRecentSave,
   loadAllSaves,
   loadReadLines,
+  loadStoryCompletedOnce,
   loadUnlockedCgs,
+  loadUnlockedProfiles,
+  markStoryCompletedOnce,
   saveReadLines,
   saveToSlot,
   unlockCgIds,
+  unlockProfileIds,
   type SaveSlotsMap
 } from "@/engine/saveSystem";
 import {
@@ -50,6 +63,9 @@ type ActiveModal =
   | "load"
   | "backlog"
   | "gallery"
+  | "music"
+  | "profiles"
+  | "chapters"
   | null;
 type ModalOrigin = "title" | "playing" | "pause";
 
@@ -74,6 +90,7 @@ export default function App() {
     affectionEvents,
     sfxEvents,
     fxEvents,
+    noticeEvents,
     history,
     vars,
     setBackground,
@@ -91,6 +108,7 @@ export default function App() {
     advanceAfterCutscene,
     selectChoice,
     restartStory,
+    startStoryAtScene,
     restoreState,
     jumpToScene
   } = useStoryEngine(STORY_DATA);
@@ -104,14 +122,23 @@ export default function App() {
   const [savesMap, setSavesMap] = useState<SaveSlotsMap>(() => loadAllSaves());
   const [readLines, setReadLines] = useState<Set<string>>(() => loadReadLines());
   const [unlockedCgs, setUnlockedCgs] = useState<Set<string>>(() => loadUnlockedCgs());
+  const [unlockedProfiles, setUnlockedProfiles] = useState<Set<string>>(() =>
+    loadUnlockedProfiles()
+  );
+  const [storyCompletedOnce, setStoryCompletedOnce] = useState<boolean>(() =>
+    loadStoryCompletedOnce()
+  );
 
   const [autoMode, setAutoMode] = useState(false);
   const [skipMode, setSkipMode] = useState(false);
   const [systemToast, setSystemToast] = useState<string | null>(null);
+  const [choiceNoticeBanner, setChoiceNoticeBanner] = useState<string | null>(null);
   const [activeFx, setActiveFx] = useState<FxTriggerEvent | null>(null);
+  const [musicRoomPreviewTrack, setMusicRoomPreviewTrack] = useState<string | null>(null);
 
   const dialogueRef = useRef<DialogueBoxHandle | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fxTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const audioManagerRef = useRef<AudioManager | null>(null);
@@ -124,6 +151,9 @@ export default function App() {
   );
   const lastFxEventIdRef = useRef<number>(
     fxEvents.length > 0 ? fxEvents[fxEvents.length - 1].id : 0
+  );
+  const lastNoticeEventIdRef = useRef<number>(
+    noticeEvents.length > 0 ? noticeEvents[noticeEvents.length - 1].id : 0
   );
 
   // Inicializa o gerenciador de áudio uma única vez
@@ -147,8 +177,20 @@ export default function App() {
     );
   }, [settings, isMuted]);
 
-  // Troca de BGM com loop e crossfade conforme tela/cenário/override
+  // Limpa prévia da Sala de Música ao fechá-la
   useEffect(() => {
+    if (activeModal !== "music" && musicRoomPreviewTrack !== null) {
+      setMusicRoomPreviewTrack(null);
+    }
+  }, [activeModal, musicRoomPreviewTrack]);
+
+  // Troca de BGM com loop e crossfade conforme Sala de Música / tela / cenário / override
+  useEffect(() => {
+    if (activeModal === "music" && musicRoomPreviewTrack) {
+      audioManagerRef.current?.playBgm(musicRoomPreviewTrack, 400);
+      return;
+    }
+
     const targetTrack = resolveActiveBgmTrack({
       screen,
       background,
@@ -156,7 +198,7 @@ export default function App() {
       catalog: AUDIO_DATA
     });
     audioManagerRef.current?.playBgm(targetTrack, 650);
-  }, [screen, background, bgmOverride]);
+  }, [activeModal, musicRoomPreviewTrack, screen, background, bgmOverride]);
 
   // Reproduz SFX quando o jogador ganha/perde afeição
   useEffect(() => {
@@ -207,12 +249,56 @@ export default function App() {
     }, latest.duration + 40);
   }, [fxEvents, screen]);
 
+  // Exibe notificação de escolha marcante ("Jared Scott vai se lembrar disso.")
+  useEffect(() => {
+    if (noticeEvents.length === 0) {
+      lastNoticeEventIdRef.current = 0;
+      return;
+    }
+    const fresh = noticeEvents.filter((ev) => ev.id > lastNoticeEventIdRef.current);
+    if (fresh.length === 0) return;
+    const latest = fresh[fresh.length - 1];
+    lastNoticeEventIdRef.current = latest.id;
+
+    if (screen !== "playing") return;
+
+    setChoiceNoticeBanner(latest.text);
+    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = setTimeout(() => {
+      setChoiceNoticeBanner(null);
+    }, 3400);
+  }, [noticeEvents, screen]);
+
   // Desbloqueia CG permanentemente quando exibida em cena
   useEffect(() => {
     if (screen === "playing" && activeCg?.id && !activeCg.id.startsWith("/")) {
       setUnlockedCgs(unlockCgIds(activeCg.id));
     }
   }, [screen, activeCg]);
+
+  // Desbloqueia Perfis dos Personagens conforme eles aparecem em cena
+  useEffect(() => {
+    if (screen !== "playing") return;
+    const activeCharIds = [
+      characters.left?.id,
+      characters.center?.id,
+      characters.right?.id
+    ].filter((id): id is string => Boolean(id));
+
+    if (activeCharIds.length > 0) {
+      setUnlockedProfiles(unlockProfileIds(activeCharIds));
+    }
+  }, [screen, characters]);
+
+  // Ao alcançar o fim do Capítulo 2 (waitingType === null), libera Seleção de Capítulo e todos os perfis
+  useEffect(() => {
+    if (screen === "playing" && waitingType === null) {
+      setAutoMode(false);
+      setSkipMode(false);
+      setStoryCompletedOnce(markStoryCompletedOnce());
+      setUnlockedProfiles(unlockProfileIds(["css", "html", "js"]));
+    }
+  }, [screen, waitingType]);
 
   // Processa pausas dramáticas (`{ "type": "wait", "ms": ... }`)
   useEffect(() => {
@@ -266,6 +352,7 @@ export default function App() {
   useEffect(() => {
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
       if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
       if (fxTimerRef.current) clearTimeout(fxTimerRef.current);
     };
@@ -282,12 +369,12 @@ export default function App() {
     return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
   }, []);
 
-  // Grava Autosave (slot 0) durante a partida
+  // Grava Autosave (slot 0) durante a partida (enquanto houver interação ativa)
   useEffect(() => {
-    if (screen !== "playing") return;
+    if (screen !== "playing" || waitingType === null) return;
     const updated = saveToSlot(AUTOSAVE_SLOT_ID, engineState);
     setSavesMap(updated);
-  }, [screen, engineState]);
+  }, [screen, waitingType, engineState]);
 
   // Ao surgir um menu de escolha, interrompe o modo Pular automaticamente
   useEffect(() => {
@@ -397,6 +484,20 @@ export default function App() {
     });
   }, [playUiClick, restartStory, runWithScreenFade]);
 
+  const handleStartChapterScene = useCallback(
+    (sceneId: string) => {
+      playUiClick();
+      setAutoMode(false);
+      setSkipMode(false);
+      setActiveModal(null);
+      runWithScreenFade(() => {
+        startStoryAtScene(sceneId);
+        setScreen("playing");
+      });
+    },
+    [playUiClick, startStoryAtScene, runWithScreenFade]
+  );
+
   const handleContinueLatest = useCallback(() => {
     const latest = getMostRecentSave(savesMap);
     if (!latest) return;
@@ -407,11 +508,13 @@ export default function App() {
     runWithScreenFade(() => {
       restoreState(latest.engineState);
       setScreen("playing");
-      showNotice(
+      const label =
         latest.slotId === AUTOSAVE_SLOT_ID
           ? "Autosave carregado."
-          : `Slot ${latest.slotId} carregado.`
-      );
+          : latest.slotId === QUICKSAVE_SLOT_ID
+            ? "Quick Save carregado."
+            : `Slot ${latest.slotId} carregado.`;
+      showNotice(label);
     });
   }, [savesMap, playUiClick, restoreState, showNotice, runWithScreenFade]);
 
@@ -420,7 +523,11 @@ export default function App() {
       playUiClick();
       const updated = saveToSlot(slotId, engineState);
       setSavesMap(updated);
-      showNotice(`Progresso salvo no Slot ${slotId}!`);
+      showNotice(
+        slotId === QUICKSAVE_SLOT_ID
+          ? "⚡ Quick Save concluído (F5)!"
+          : `Progresso salvo no Slot ${slotId}!`
+      );
     },
     [playUiClick, engineState, showNotice]
   );
@@ -436,13 +543,31 @@ export default function App() {
       runWithScreenFade(() => {
         restoreState(record.engineState);
         setScreen("playing");
-        showNotice(
-          slotId === AUTOSAVE_SLOT_ID ? "Autosave carregado!" : `Slot ${slotId} carregado!`
-        );
+        const label =
+          slotId === AUTOSAVE_SLOT_ID
+            ? "Autosave carregado!"
+            : slotId === QUICKSAVE_SLOT_ID
+              ? "⚡ Quick Load carregado (F9)!"
+              : `Slot ${slotId} carregado!`;
+        showNotice(label);
       });
     },
     [savesMap, playUiClick, restoreState, showNotice, runWithScreenFade]
   );
+
+  const handleQuickSave = useCallback(() => {
+    if (screen !== "playing" || waitingType === null) return;
+    handleSaveToSlot(QUICKSAVE_SLOT_ID);
+  }, [screen, waitingType, handleSaveToSlot]);
+
+  const handleQuickLoad = useCallback(() => {
+    const record = savesMap[String(QUICKSAVE_SLOT_ID)];
+    if (!record) {
+      showNotice("Nenhum Quick Save (F5) gravado ainda.");
+      return;
+    }
+    handleLoadFromSlot(QUICKSAVE_SLOT_ID);
+  }, [savesMap, handleLoadFromSlot, showNotice]);
 
   const handleDeleteSlot = useCallback(
     (slotId: number) => {
@@ -469,7 +594,9 @@ export default function App() {
   );
 
   const handleStageAdvance = useCallback(() => {
-    if (screen !== "playing" || activeModal !== null || choiceMenu) return;
+    if (screen !== "playing" || activeModal !== null || choiceMenu || waitingType === null) {
+      return;
+    }
     if (waitingType === "cutscene" || waitingType === "titleCard") return;
     if (waitingType === "wait") {
       advanceAfterWait();
@@ -483,10 +610,22 @@ export default function App() {
     dialogueRef.current?.triggerAdvanceOrComplete();
   }, [screen, activeModal, choiceMenu, waitingType, skipMode, playUiClick, advanceAfterWait]);
 
-  // Atalhos globais de teclado
+  // Atalhos globais de teclado (incluindo F5 Quick Save e F9 Quick Load)
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.repeat) return;
+
+      if (event.code === "F5" && screen === "playing" && waitingType !== null) {
+        event.preventDefault();
+        handleQuickSave();
+        return;
+      }
+
+      if (event.code === "F9") {
+        event.preventDefault();
+        handleQuickLoad();
+        return;
+      }
 
       if (event.code === "Escape") {
         event.preventDefault();
@@ -500,7 +639,7 @@ export default function App() {
         } else if (skipMode || autoMode) {
           setSkipMode(false);
           setAutoMode(false);
-        } else if (screen === "playing") {
+        } else if (screen === "playing" && waitingType !== null) {
           playUiClick();
           setActiveModal("pause");
         }
@@ -521,7 +660,7 @@ export default function App() {
         return;
       }
 
-      if (screen !== "playing" || activeModal !== null) return;
+      if (screen !== "playing" || activeModal !== null || waitingType === null) return;
       if (waitingType === "cutscene") return;
 
       if (!choiceMenu && !isControlFocused) {
@@ -576,17 +715,22 @@ export default function App() {
     openModalFrom,
     handleToggleAuto,
     handleToggleSkip,
+    handleQuickSave,
+    handleQuickLoad,
     advanceAfterTitleCard,
     advanceAfterWait
   ]);
 
   const typingSpeedMs = textSpeedToMs(settings.textSpeed);
   const hasSavedGame = Object.keys(savesMap).length > 0;
+  const hasQuickSave = Boolean(savesMap[String(QUICKSAVE_SLOT_ID)]);
+  const totalCgCount = Object.keys(CUTSCENES_DATA.cgs).length;
   const isCurrentLineRead = Boolean(dialogueLine && readLines.has(dialogueLine.lineKey));
   const isDialogueBlocked = Boolean(
     choiceMenu ||
       activeModal !== null ||
       screen !== "playing" ||
+      waitingType === null ||
       waitingType === "cutscene" ||
       waitingType === "titleCard" ||
       waitingType === "wait"
@@ -605,6 +749,11 @@ export default function App() {
   const stageShakeClass =
     activeFx?.effect === "shake" ? `is-shaking-${activeFx.intensity}` : "";
 
+  const currentAffection = {
+    html: Number(readNestedVar(vars, "affection.html")) || 0,
+    js: Number(readNestedVar(vars, "affection.js")) || 0
+  };
+
   return (
     <div id="app">
       <div
@@ -615,14 +764,18 @@ export default function App() {
         {screen === "title" ? (
           <TitleScreen
             hasSavedGame={hasSavedGame}
+            isStoryCompletedOnce={storyCompletedOnce}
             unlockedCgCount={unlockedCgs.size}
-            totalCgCount={Object.keys(CUTSCENES_DATA.cgs).length}
+            totalCgCount={totalCgCount}
             isMuted={isMuted}
             onToggleMute={handleToggleMute}
             onNewGame={handleNewGame}
             onContinue={handleContinueLatest}
             onOpenLoad={() => openModalFrom("load", "title")}
+            onOpenChapterSelect={() => openModalFrom("chapters", "title")}
             onOpenGallery={() => openModalFrom("gallery", "title")}
+            onOpenMusicRoom={() => openModalFrom("music", "title")}
+            onOpenProfiles={() => openModalFrom("profiles", "title")}
             onOpenSettings={() => openModalFrom("settings", "title")}
             onOpenCredits={() => {
               playUiClick();
@@ -655,33 +808,46 @@ export default function App() {
               activeFx={activeFx}
             />
 
-            {waitingType !== "cutscene" && waitingType !== "titleCard" && (
-              <DialogueBox
-                ref={dialogueRef}
-                line={dialogueLine}
-                typingSpeedMs={typingSpeedMs}
-                autoMode={autoMode}
-                skipMode={skipMode}
-                isCurrentLineRead={isCurrentLineRead}
-                isPausedOrBlocked={isDialogueBlocked}
-                onVoiceBlip={handleVoiceBlip}
-                onAdvance={handleAdvanceDialogue}
-                onToggleAuto={handleToggleAuto}
-                onToggleSkip={handleToggleSkip}
-                onStopSkipUnread={handleStopSkipUnread}
-                onOpenBacklog={() => openModalFrom("backlog", "playing")}
-                onOpenSave={() => openModalFrom("save", "playing")}
-                onOpenLoad={() => openModalFrom("load", "playing")}
-              />
-            )}
+            {waitingType !== null &&
+              waitingType !== "cutscene" &&
+              waitingType !== "titleCard" && (
+                <DialogueBox
+                  ref={dialogueRef}
+                  line={dialogueLine}
+                  typingSpeedMs={typingSpeedMs}
+                  autoMode={autoMode}
+                  skipMode={skipMode}
+                  isCurrentLineRead={isCurrentLineRead}
+                  isPausedOrBlocked={isDialogueBlocked}
+                  onVoiceBlip={handleVoiceBlip}
+                  onAdvance={handleAdvanceDialogue}
+                  onToggleAuto={handleToggleAuto}
+                  onToggleSkip={handleToggleSkip}
+                  onStopSkipUnread={handleStopSkipUnread}
+                  onOpenBacklog={() => openModalFrom("backlog", "playing")}
+                  onOpenSave={() => openModalFrom("save", "playing")}
+                  onOpenLoad={() => openModalFrom("load", "playing")}
+                  onQuickSave={handleQuickSave}
+                  onQuickLoad={handleQuickLoad}
+                  hasQuickSave={hasQuickSave}
+                />
+              )}
 
             <ChoiceOverlay
               choiceMenu={choiceMenu}
+              isBlocked={activeModal !== null}
               onSelectChoice={handleSelectChoiceWithAudio}
               onHoverChoice={() => audioManagerRef.current?.playSfx("hover")}
             />
 
             <AffectionFeedback events={affectionEvents} characters={characters} />
+
+            {choiceNoticeBanner && (
+              <div className="choice-memory-banner" role="status" aria-live="polite">
+                <span className="choice-memory-icon">✦</span>
+                <span>{choiceNoticeBanner}</span>
+              </div>
+            )}
 
             {waitingType === "titleCard" && (
               <TitleCardOverlay
@@ -704,36 +870,54 @@ export default function App() {
               />
             )}
 
-            <HudLayer
-              currentScene={currentScene}
-              vars={vars}
-              characters={characters}
-              activeOverlays={activeOverlays}
-              activeFilter={activeFilter}
-              camera={camera}
-              isMuted={isMuted}
-              onToggleMute={handleToggleMute}
-              onOpenPause={() => {
-                playUiClick();
-                setActiveModal("pause");
-              }}
-              onRestart={() => {
-                playUiClick();
-                setAutoMode(false);
-                setSkipMode(false);
-                runWithScreenFade(() => restartStory());
-              }}
-              onJumpToScene={jumpToScene}
-              onSetBackground={setBackground}
-              onShowCharacter={showCharacter}
-              onHideCharacter={hideCharacter}
-              onSetExpression={setCharacterExpression}
-              onClearCharacters={clearCharacters}
-              onTriggerFx={(fx) => triggerFx(fx)}
-              onSetOverlay={setOverlay}
-              onSetFilter={(preset) => setFilter(preset)}
-              onSetCamera={setCamera}
-            />
+            {waitingType === null && (
+              <ChapterEndScreen
+                vars={vars}
+                unlockedCgCount={unlockedCgs.size}
+                totalCgCount={totalCgCount}
+                onOpenGallery={() => openModalFrom("gallery", "playing")}
+                onOpenMusicRoom={() => openModalFrom("music", "playing")}
+                onOpenProfiles={() => openModalFrom("profiles", "playing")}
+                onOpenChapterSelect={() => openModalFrom("chapters", "playing")}
+                onReturnToTitle={() => {
+                  playUiClick();
+                  runWithScreenFade(() => setScreen("title"));
+                }}
+              />
+            )}
+
+            {waitingType !== null && (
+              <HudLayer
+                currentScene={currentScene}
+                vars={vars}
+                characters={characters}
+                activeOverlays={activeOverlays}
+                activeFilter={activeFilter}
+                camera={camera}
+                isMuted={isMuted}
+                onToggleMute={handleToggleMute}
+                onOpenPause={() => {
+                  playUiClick();
+                  setActiveModal("pause");
+                }}
+                onRestart={() => {
+                  playUiClick();
+                  setAutoMode(false);
+                  setSkipMode(false);
+                  runWithScreenFade(() => restartStory());
+                }}
+                onJumpToScene={jumpToScene}
+                onSetBackground={setBackground}
+                onShowCharacter={showCharacter}
+                onHideCharacter={hideCharacter}
+                onSetExpression={setCharacterExpression}
+                onClearCharacters={clearCharacters}
+                onTriggerFx={(fx) => triggerFx(fx)}
+                onSetOverlay={setOverlay}
+                onSetFilter={(preset) => setFilter(preset)}
+                onSetCamera={setCamera}
+              />
+            )}
           </>
         )}
 
@@ -781,7 +965,7 @@ export default function App() {
           <SaveLoadModal
             mode={activeModal}
             savesMap={savesMap}
-            canSaveNow={screen === "playing"}
+            canSaveNow={screen === "playing" && waitingType !== null}
             onSwitchMode={(nextMode) => {
               playUiClick();
               setActiveModal(nextMode);
@@ -799,6 +983,30 @@ export default function App() {
 
         {activeModal === "gallery" && (
           <GalleryModal unlockedCgs={unlockedCgs} onClose={closeSubModal} />
+        )}
+
+        {activeModal === "music" && (
+          <MusicRoomModal
+            playingTrackId={musicRoomPreviewTrack}
+            onSelectTrack={(trackId) => setMusicRoomPreviewTrack(trackId)}
+            onClose={closeSubModal}
+          />
+        )}
+
+        {activeModal === "profiles" && (
+          <CharacterProfilesModal
+            unlockedProfiles={unlockedProfiles}
+            currentAffection={currentAffection}
+            onClose={closeSubModal}
+          />
+        )}
+
+        {activeModal === "chapters" && (
+          <ChapterSelectModal
+            isUnlocked={storyCompletedOnce}
+            onSelectChapterScene={handleStartChapterScene}
+            onClose={closeSubModal}
+          />
         )}
 
         {activeModal === "settings" && (

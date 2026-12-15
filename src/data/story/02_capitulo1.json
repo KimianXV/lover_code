@@ -157,6 +157,7 @@
         "options": [
           {
             "text": "\"Você parece saber exatamente como tudo funciona aqui... Poderia nos ajudar?\"",
+            "notice": "Jared Scott vai se lembrar disso.",
             "affection": { "js": 2 },
             "set": { "var": "cap1Escolha", "value": "js" },
             "then": [
@@ -183,6 +184,7 @@
           },
           {
             "text": "\"Obrigada por me segurar! Mas o Heather já está cuidando de mim.\"",
+            "notice": "Heather Marshall vai se lembrar da sua lealdade.",
             "affection": { "html": 2 },
             "set": { "var": "cap1Escolha", "value": "html" },
             "then": [

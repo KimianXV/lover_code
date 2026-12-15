@@ -3,12 +3,14 @@ import type { ActiveChoiceMenu, ActiveChoiceOption } from "@/engine/interpreter"
 
 interface ChoiceOverlayProps {
   choiceMenu: ActiveChoiceMenu | null;
+  isBlocked?: boolean;
   onSelectChoice: (option: ActiveChoiceOption) => void;
   onHoverChoice?: () => void;
 }
 
 export default function ChoiceOverlay({
   choiceMenu,
+  isBlocked = false,
   onSelectChoice,
   onHoverChoice
 }: ChoiceOverlayProps) {
@@ -19,7 +21,7 @@ export default function ChoiceOverlay({
   }, [choiceMenu]);
 
   useEffect(() => {
-    if (!choiceMenu || choiceMenu.options.length === 0) return undefined;
+    if (!choiceMenu || choiceMenu.options.length === 0 || isBlocked) return undefined;
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.repeat) return;
@@ -59,7 +61,7 @@ export default function ChoiceOverlay({
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [choiceMenu, focusedIndex, onSelectChoice, onHoverChoice]);
+  }, [choiceMenu, focusedIndex, isBlocked, onSelectChoice, onHoverChoice]);
 
   if (!choiceMenu) {
     return null;

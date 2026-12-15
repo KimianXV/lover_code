@@ -165,6 +165,7 @@
         "options": [
           {
             "text": "Sorrir aliviada por ir ao lado do seu porto seguro",
+            "notice": "Heather Marshall vai se lembrar da sua confiança.",
             "affection": { "html": 1 },
             "set": { "var": "humorPartida", "value": "confiante" },
             "then": [
@@ -185,6 +186,7 @@
           },
           {
             "text": "Preocupar-se com os padrões exigentes da Cidade Grande",
+            "notice": "Criss embarca tentando disfarçar o frio na barriga.",
             "set": { "var": "humorPartida", "value": "ansiosa" },
             "then": [
               {
@@ -204,6 +206,7 @@
           },
           {
             "text": "Pegar um pão quentinho da cesta antes de fazer as malas",
+            "notice": "Heather Marshall adorou sua espontaneidade.",
             "affection": { "html": 1 },
             "set": { "var": "humorPartida", "value": "brincalhona" },
             "then": [

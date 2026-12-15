@@ -1,6 +1,7 @@
 import { BACKGROUNDS } from "@/data";
 import {
   AUTOSAVE_SLOT_ID,
+  QUICKSAVE_SLOT_ID,
   SAVE_SLOTS_COUNT,
   type SaveSlotRecord,
   type SaveSlotsMap
@@ -44,20 +45,38 @@ export default function SaveLoadModal({
 }: SaveLoadModalProps) {
   const manualSlotIds = Array.from({ length: SAVE_SLOTS_COUNT }, (_, idx) => idx + 1);
   const autosaveRecord: SaveSlotRecord | undefined = savesMap[String(AUTOSAVE_SLOT_ID)];
+  const quicksaveRecord: SaveSlotRecord | undefined = savesMap[String(QUICKSAVE_SLOT_ID)];
 
-  const renderSlotCard = (slotId: number, isAutosave = false) => {
+  const renderSlotCard = (
+    slotId: number,
+    specialKind?: "autosave" | "quicksave"
+  ) => {
     const record = savesMap[String(slotId)];
-    const slotTitle = isAutosave ? "Autosave Automático" : `Slot ${slotId}`;
+    const isSpecial = Boolean(specialKind);
+    const slotTitle =
+      specialKind === "autosave"
+        ? "Autosave Automático"
+        : specialKind === "quicksave"
+          ? "Quick Save (F5)"
+          : `Slot ${slotId}`;
     const bgLabel = record ? BACKGROUNDS[record.background]?.label ?? record.background : "";
 
     return (
       <div
         key={slotId}
         className={`save-slot-card ${record ? "is-filled" : "is-empty"} ${
-          isAutosave ? "is-autosave" : ""
+          isSpecial ? "is-autosave" : ""
         }`}
       >
         <div className="save-slot-thumb" data-bg={record?.background ?? "none"}>
+          {record?.thumbnail && (
+            <img
+              src={record.thumbnail}
+              alt={`Miniatura do ${slotTitle}`}
+              className="save-slot-thumb-img"
+              draggable={false}
+            />
+          )}
           <span className="save-slot-badge">{slotTitle}</span>
           {record && <span className="save-slot-bg-tag">{bgLabel}</span>}
         </div>
@@ -68,7 +87,7 @@ export default function SaveLoadModal({
               <div className="save-slot-meta">
                 <span className="save-slot-date">{formatSaveDate(record.savedAt)}</span>
                 <span className="save-slot-affection">
-                  ♥ HTML {record.affectionSummary.html} • JS {record.affectionSummary.js}
+                  ♥ Heather {record.affectionSummary.html} • Jared {record.affectionSummary.js}
                 </span>
               </div>
               <p className="save-slot-preview">
@@ -81,7 +100,7 @@ export default function SaveLoadModal({
         </div>
 
         <div className="save-slot-actions">
-          {mode === "save" && !isAutosave && (
+          {mode === "save" && !isSpecial && (
             <button
               type="button"
               className="modal-primary-action"
@@ -102,7 +121,7 @@ export default function SaveLoadModal({
             </button>
           )}
 
-          {record && !isAutosave && (
+          {record && !isSpecial && (
             <button
               type="button"
               className="ui-btn save-delete-btn"
@@ -157,14 +176,17 @@ export default function SaveLoadModal({
             )}
           </div>
 
+          <span className="modal-esc-hint">F5 Quick Save • F9 Quick Load</span>
+
           <button type="button" className="modal-close-btn" onClick={onClose}>
             ✕
           </button>
         </div>
 
         <div className="save-slots-list">
-          {mode === "load" && autosaveRecord && renderSlotCard(AUTOSAVE_SLOT_ID, true)}
-          {manualSlotIds.map((id) => renderSlotCard(id, false))}
+          {mode === "load" && quicksaveRecord && renderSlotCard(QUICKSAVE_SLOT_ID, "quicksave")}
+          {mode === "load" && autosaveRecord && renderSlotCard(AUTOSAVE_SLOT_ID, "autosave")}
+          {manualSlotIds.map((id) => renderSlotCard(id))}
         </div>
 
         <div className="modal-footer is-end">

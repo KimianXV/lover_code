@@ -32,6 +32,9 @@ interface DialogueBoxProps {
   onOpenBacklog: () => void;
   onOpenSave: () => void;
   onOpenLoad: () => void;
+  onQuickSave?: () => void;
+  onQuickLoad?: () => void;
+  hasQuickSave?: boolean;
   ref?: Ref<DialogueBoxHandle>;
 }
 
@@ -138,6 +141,9 @@ export default function DialogueBox({
   onOpenBacklog,
   onOpenSave,
   onOpenLoad,
+  onQuickSave,
+  onQuickLoad,
+  hasQuickSave = false,
   ref
 }: DialogueBoxProps) {
   const fullText = line?.text || "";
@@ -329,6 +335,33 @@ export default function DialogueBox({
           >
             Carregar
           </button>
+          {onQuickSave && (
+            <button
+              type="button"
+              className="vn-quick-btn"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                onQuickSave();
+              }}
+              title="Quick Save instantâneo (Tecla F5)"
+            >
+              Q.Save
+            </button>
+          )}
+          {onQuickLoad && (
+            <button
+              type="button"
+              className="vn-quick-btn"
+              disabled={!hasQuickSave}
+              onClick={(e) => {
+                e.currentTarget.blur();
+                onQuickLoad();
+              }}
+              title="Quick Load instantâneo (Tecla F9)"
+            >
+              Q.Load
+            </button>
+          )}
         </div>
 
         <div id="dialogue-text" className="dialogue-text">

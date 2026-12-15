@@ -192,6 +192,7 @@
         "options": [
           {
             "text": "Correr até os monitores de Jared Scott para sincronizar a interface de emergência",
+            "notice": "Jared Scott vai se lembrar da sua sintonia sob pressão.",
             "affection": { "js": 2 },
             "set": { "var": "cap2Parceiro", "value": "js" },
             "then": [
@@ -212,6 +213,7 @@
           },
           {
             "text": "Firmar os painéis estruturais ao lado de Heather Marshall para manter a rede de pé",
+            "notice": "Heather Marshall vai se lembrar dessa parceria inabalável.",
             "affection": { "html": 2 },
             "set": { "var": "cap2Parceiro", "value": "html" },
             "then": [
@@ -232,6 +234,7 @@
           },
           {
             "text": "Dividir sua folha de estilos em duas frentes para conectar Heather Marshall e Jared Scott",
+            "notice": "Heather e Jared vão se lembrar da sua liderança.",
             "affection": { "html": 1, "js": 1 },
             "set": { "var": "cap2Parceiro", "value": "ambos" },
             "then": [

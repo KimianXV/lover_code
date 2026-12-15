@@ -245,6 +245,7 @@ export type AffectionMap = z.infer<typeof AffectionMapSchema>;
 
 export type ChoiceOption = {
   text: string;
+  notice?: string;
   set?: SetDescriptor;
   affection?: AffectionMap;
   condition?: ConditionObject;
@@ -387,6 +388,7 @@ export type StoryCommand =
 export const ChoiceOptionSchema: z.ZodType<ChoiceOption> = z.lazy(() =>
   z.object({
     text: z.string().min(1),
+    notice: z.string().min(1).optional(),
     set: SetDescriptorSchema.optional(),
     affection: AffectionMapSchema.optional(),
     condition: ConditionObjectSchema.optional(),
@@ -913,6 +915,7 @@ export function validateGameData(params: {
           cmd.options.forEach((opt, optIdx) => {
             const optLoc = `${loc}.options[${optIdx}]`;
             checkInterpolations(opt.text, optLoc);
+            checkInterpolations(opt.notice, optLoc);
             if (opt.affection) {
               for (const charKey of Object.keys(opt.affection)) {
                 if (!characters[charKey.toLowerCase()]) {
