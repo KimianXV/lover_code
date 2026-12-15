@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import CssArtCanvas from "@/components/CssArtCanvas";
 import type { ActiveCgState } from "@/engine/interpreter";
 
 interface CgLayerProps {
@@ -49,13 +50,21 @@ export default function CgLayer({ activeCg }: CgLayerProps) {
       className={`layer cg-layer ${isExiting ? "is-exiting" : ""}`.trim()}
       aria-label={renderedCg.title}
     >
-      <img
-        key={renderedCg.src}
-        src={renderedCg.src}
-        alt={renderedCg.title}
-        className="cg-layer-image"
-        draggable={false}
-      />
+      {renderedCg.src ? (
+        <img
+          key={renderedCg.src}
+          src={renderedCg.src}
+          alt={renderedCg.title}
+          className="cg-layer-image"
+          draggable={false}
+        />
+      ) : renderedCg.cssScene ? (
+        <CssArtCanvas
+          key={renderedCg.cssScene}
+          preset={renderedCg.cssScene}
+          className="cg-layer-image"
+        />
+      ) : null}
       <div className="cg-layer-vignette" aria-hidden="true" />
     </div>
   );

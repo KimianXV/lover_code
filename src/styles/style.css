@@ -2567,7 +2567,7 @@ body,
   }
 }
 
-/* Reprodutor de Cutscenes Cinematográficas */
+/* Reprodutor de Cutscenes Cinematográficas (Etapa 10.3) */
 .cutscene-player {
   z-index: 64;
   pointer-events: auto;
@@ -2576,13 +2576,25 @@ body,
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
-  animation: titleCardFadeIn 0.35s ease-out;
+  animation: titleCardFadeIn 0.35s ease-out forwards;
+}
+
+.cutscene-player.is-closing {
+  animation: cgFadeOut 0.34s ease-in forwards;
 }
 
 .cutscene-viewport {
   position: absolute;
   inset: 0;
   overflow: hidden;
+}
+
+.cutscene-camera-frame {
+  width: 100%;
+  height: 100%;
+  transform-origin: var(--cs-cam-origin-x, 50%) 46%;
+  transform: scale(var(--cs-cam-zoom, 1));
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cutscene-frame-img {
@@ -2711,6 +2723,7 @@ body,
   min-height: 10%;
   justify-content: space-between;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  animation: letterboxTopIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .cutscene-letterbox-bottom {
@@ -2720,6 +2733,51 @@ body,
   gap: 0.45rem;
   border-top: 1px solid rgba(255, 111, 165, 0.2);
   background: linear-gradient(0deg, rgba(4, 6, 12, 0.95) 0%, rgba(7, 10, 20, 0.8) 100%);
+  animation: letterboxBottomIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cutscene-player.is-closing .cutscene-letterbox-top {
+  animation: letterboxTopOut 0.32s ease-in forwards;
+}
+
+.cutscene-player.is-closing .cutscene-letterbox-bottom {
+  animation: letterboxBottomOut 0.32s ease-in forwards;
+}
+
+@keyframes letterboxTopIn {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes letterboxTopOut {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes letterboxBottomIn {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes letterboxBottomOut {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
 }
 
 .cutscene-badge {
@@ -2730,7 +2788,9 @@ body,
 }
 
 .cutscene-skip-btn {
-  padding: 0.34em 0.85em;
+  position: relative;
+  overflow: hidden;
+  padding: 0.34em 0.9em;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.24);
   background: rgba(15, 23, 42, 0.78);
@@ -2743,6 +2803,20 @@ body,
     background 0.18s ease,
     border-color 0.18s ease,
     transform 0.15s ease;
+}
+
+.cutscene-skip-fill {
+  position: absolute;
+  inset: 0;
+  width: var(--skip-pct, 0%);
+  background: linear-gradient(90deg, rgba(255, 111, 165, 0.55) 0%, rgba(96, 165, 250, 0.65) 100%);
+  pointer-events: none;
+  transition: width 0.04s linear;
+}
+
+.cutscene-skip-label {
+  position: relative;
+  z-index: 1;
 }
 
 .cutscene-skip-btn:hover {
@@ -2788,6 +2862,577 @@ body,
 
 .cutscene-dot.is-done {
   background: rgba(147, 197, 253, 0.75);
+}
+
+/* ==========================================================================
+   Etapa 10.3: Cenas Procedurais em CSS (CssArtCanvas) e Galeria de CGs
+   ========================================================================== */
+.css-art-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+/* 1. Trem Expresso de Deploy (Rural -> Metrópole) */
+.css-art-train.is-rural {
+  background: linear-gradient(180deg, #ffedd5 0%, #fdba74 42%, #34d399 78%, #065f46 100%);
+}
+
+.css-art-train.is-city {
+  background: linear-gradient(180deg, #090d1e 0%, #1e1b4b 54%, #312e81 100%);
+}
+
+.rural-sun {
+  position: absolute;
+  top: 16%;
+  right: 20%;
+  width: 11%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fef08a 0%, #fb923c 72%, transparent 100%);
+  box-shadow: 0 0 50px rgba(251, 146, 60, 0.8);
+}
+
+.rural-hill {
+  position: absolute;
+  bottom: 22%;
+  border-radius: 50% 50% 0 0;
+}
+
+.rural-hill.h1 {
+  left: -8%;
+  width: 65%;
+  height: 30%;
+  background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+}
+
+.rural-hill.h2 {
+  right: -10%;
+  width: 62%;
+  height: 26%;
+  background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+}
+
+.css-train-skyline {
+  position: absolute;
+  inset: 14% 6% 24%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 3%;
+}
+
+.skyline-tower {
+  flex: 1;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(56, 189, 248, 0.35) 0px,
+      rgba(56, 189, 248, 0.35) 3px,
+      transparent 3px,
+      transparent 11px
+    ),
+    linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.18);
+}
+
+.skyline-tower.t1 {
+  height: 58%;
+}
+.skyline-tower.t2 {
+  height: 86%;
+  border-color: rgba(244, 114, 182, 0.45);
+}
+.skyline-tower.t3 {
+  height: 96%;
+}
+.skyline-tower.t4 {
+  height: 74%;
+  border-color: rgba(250, 204, 21, 0.4);
+}
+.skyline-tower.t5 {
+  height: 64%;
+}
+
+.css-train-bridge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 20%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.css-train-body {
+  position: relative;
+  width: 62%;
+  padding: 0.7rem 1.4rem;
+  border-radius: 10px 36px 10px 10px;
+  background: linear-gradient(90deg, #1e293b 0%, #334155 60%, #475569 100%);
+  border: 2px solid rgba(248, 250, 252, 0.55);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(96, 165, 250, 0.35);
+  animation: trainGlide 3.6s ease-in-out infinite;
+}
+
+.train-badge {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: clamp(0.55rem, 0.9vw, 0.76rem);
+  color: #93c5fd;
+  letter-spacing: 0.14em;
+  margin-bottom: 0.35rem;
+}
+
+.train-windows {
+  display: flex;
+  gap: 0.65rem;
+}
+
+.train-win {
+  flex: 1;
+  height: clamp(14px, 2.4vw, 24px);
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.train-win.is-lit {
+  background: linear-gradient(180deg, #fef08a 0%, #fde047 100%);
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.7);
+}
+
+.train-win.is-warm {
+  background: linear-gradient(180deg, #fbcfe8 0%, #ff6fa5 100%);
+  box-shadow: 0 0 12px rgba(255, 111, 165, 0.7);
+}
+
+.train-headlight {
+  position: absolute;
+  right: -12%;
+  top: 38%;
+  width: 14%;
+  height: 40%;
+  background: linear-gradient(90deg, rgba(254, 240, 138, 0.85) 0%, transparent 100%);
+  clip-path: polygon(0 30%, 100% 0, 100% 100%, 0 70%);
+}
+
+.css-train-rail {
+  width: 100%;
+  height: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    #64748b 0px,
+    #64748b 18px,
+    #334155 18px,
+    #334155 30px
+  );
+  border-top: 2px solid #cbd5e1;
+}
+
+@keyframes trainGlide {
+  0%,
+  100% {
+    transform: translateX(-1.5%) translateY(0);
+  }
+  50% {
+    transform: translateX(1.5%) translateY(-2px);
+  }
+}
+
+/* 2. Manta !important no sofá de Jared Scott */
+.css-art-blanket {
+  background:
+    radial-gradient(circle at 50% 52%, rgba(255, 111, 165, 0.28) 0%, transparent 56%),
+    linear-gradient(180deg, #0b1120 0%, #172033 100%);
+}
+
+.blanket-sofa-card {
+  width: 58%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.blanket-drape {
+  width: 78%;
+  padding: 1.3rem 1.2rem;
+  border-radius: 14px 14px 26px 26px;
+  background: linear-gradient(125deg, #ff6fa5 0%, #c084fc 48%, #38bdf8 100%);
+  box-shadow:
+    0 12px 32px rgba(255, 111, 165, 0.42),
+    inset 0 0 18px rgba(255, 255, 255, 0.35);
+  text-align: center;
+  z-index: 2;
+  transform: rotate(-1.5deg);
+}
+
+.blanket-tag {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(0.68rem, 1.2vw, 0.98rem);
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.blanket-sofa-base {
+  width: 100%;
+  height: clamp(44px, 7vw, 76px);
+  margin-top: -14px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border: 2px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 18px 35px rgba(0, 0, 0, 0.65);
+}
+
+/* 3. Terminal de Compilação Conjunta */
+.css-art-terminal {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(239, 68, 68, 0.22) 0%, transparent 60%),
+    linear-gradient(180deg, #070b14 0%, #111827 100%);
+}
+
+.compile-terminal-window {
+  width: 68%;
+  padding: 1rem 1.3rem 1.2rem;
+  border-radius: 10px;
+  background: rgba(9, 13, 24, 0.94);
+  border: 1px solid rgba(96, 165, 250, 0.42);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.78),
+    0 0 30px rgba(56, 189, 248, 0.2);
+  font-family: var(--font-mono);
+}
+
+.terminal-topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding-bottom: 0.6rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.term-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.term-dot.is-red {
+  background: #ef4444;
+}
+.term-dot.is-yellow {
+  background: #eab308;
+}
+.term-dot.is-green {
+  background: #22c55e;
+}
+
+.term-title {
+  margin-left: 0.4rem;
+  font-size: clamp(0.6rem, 0.95vw, 0.78rem);
+  color: #94a3b8;
+}
+
+.terminal-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.36rem;
+  font-size: clamp(0.64rem, 1.05vw, 0.86rem);
+  color: #fdba74;
+  margin-bottom: 0.9rem;
+}
+
+.term-line.is-warn {
+  color: #f87171;
+}
+.term-line.is-pink {
+  color: #f472b6;
+}
+.term-line.is-gold {
+  color: #fde047;
+}
+
+.terminal-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.9);
+  overflow: hidden;
+  margin-bottom: 0.45rem;
+}
+
+.terminal-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff7b54 0%, #ff6fa5 50%, #eab308 100%);
+  animation: terminalFillBar 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes terminalFillBar {
+  from {
+    width: 12%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.terminal-status {
+  font-size: clamp(0.6rem, 0.92vw, 0.76rem);
+  color: #86efac;
+  letter-spacing: 0.1em;
+}
+
+/* 4. Tríade da Compilação Conjunta (Variantes HTML / JS / Ambos) */
+.css-art-trio {
+  flex-direction: column;
+  gap: 1.2rem;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 111, 165, 0.25) 0%, transparent 58%),
+    linear-gradient(160deg, #0b1022 0%, #171532 52%, #0d172a 100%);
+}
+
+.css-art-trio.focus-html {
+  background:
+    radial-gradient(circle at 32% 45%, rgba(255, 123, 84, 0.36) 0%, transparent 58%),
+    linear-gradient(160deg, #1a0f18 0%, #1c192b 100%);
+}
+
+.css-art-trio.focus-js {
+  background:
+    radial-gradient(circle at 68% 45%, rgba(234, 179, 8, 0.34) 0%, transparent 58%),
+    linear-gradient(160deg, #101322 0%, #1e1b18 100%);
+}
+
+.trio-nodes-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.8rem, 2.4vw, 2rem);
+  z-index: 2;
+}
+
+.trio-node {
+  padding: 0.9rem 1.2rem;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.5px solid rgba(148, 163, 184, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  opacity: 0.65;
+  transform: scale(0.94);
+  transition:
+    transform 0.35s ease,
+    opacity 0.35s ease;
+}
+
+.trio-node.is-boosted {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.trio-node.is-html {
+  border-color: #ff7b54;
+  box-shadow: 0 0 24px rgba(255, 123, 84, 0.32);
+}
+
+.trio-node.is-css {
+  border-color: #ff6fa5;
+  box-shadow: 0 0 28px rgba(255, 111, 165, 0.42);
+}
+
+.trio-node.is-js {
+  border-color: #eab308;
+  box-shadow: 0 0 24px rgba(234, 179, 8, 0.32);
+}
+
+.trio-code {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: clamp(0.9rem, 1.7vw, 1.35rem);
+  color: #f8fafc;
+}
+
+.trio-node small {
+  font-size: clamp(0.62rem, 0.95vw, 0.78rem);
+  color: #cbd5e1;
+}
+
+.trio-core-banner {
+  padding: 0.42rem 1.15rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(134, 239, 172, 0.5);
+  color: #86efac;
+  font-family: var(--font-mono);
+  font-size: clamp(0.68rem, 1.08vw, 0.88rem);
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.25);
+}
+
+/* Galeria de CGs (GalleryModal) */
+.gallery-modal-card {
+  max-width: 820px;
+}
+
+.gallery-header-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.gallery-counter-pill {
+  padding: 0.2em 0.7em;
+  border-radius: 999px;
+  background: rgba(255, 111, 165, 0.16);
+  border: 1px solid rgba(255, 111, 165, 0.42);
+  color: #fbcfe8;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0.75rem;
+  max-height: 58vh;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.gallery-thumb-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.78);
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.gallery-thumb-card.is-unlocked:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 111, 165, 0.75);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+.gallery-thumb-card.is-locked {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.gallery-thumb-preview {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #090d18;
+  overflow: hidden;
+  position: relative;
+}
+
+.gallery-thumb-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gallery-locked-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  color: #64748b;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.locked-icon {
+  font-size: 1.25rem;
+}
+
+.gallery-thumb-info {
+  padding: 0.5rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.gallery-thumb-info strong {
+  font-size: 0.8rem;
+  color: #f1f5f9;
+}
+
+.gallery-thumb-info span {
+  font-size: 0.68rem;
+  color: #94a3b8;
+}
+
+.gallery-lightbox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.gallery-lightbox-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 50vh;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 111, 165, 0.4);
+  background: #070a12;
+}
+
+.gallery-lightbox-media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gallery-lightbox-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.gallery-chapter-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #93c5fd;
+  margin-bottom: 0.15rem;
+}
+
+.gallery-lightbox-meta h3 {
+  font-size: 1rem;
+  color: #f8fafc;
+  margin-bottom: 0.15rem;
+}
+
+.gallery-lightbox-meta p {
+  font-size: 0.8rem;
+  color: #cbd5e1;
 }
 
 /* Respeita preferência de movimento reduzido do sistema operacional */

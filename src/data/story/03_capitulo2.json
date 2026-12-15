@@ -62,9 +62,17 @@
       },
       { "type": "fx", "effect": "flash", "duration": 420, "color": "rgba(251, 207, 232, 0.55)" },
       { "type": "filter", "preset": "none", "duration": 700 },
+      { "type": "cg", "id": "manta_important" },
       {
         "type": "say",
         "text": "Sem pedir permissão, Criss pegou uma manta colorida de sua mala e a jogou sobre o sofá preto de Jared Scott, mudando instantaneamente a atmosfera da sala."
+      },
+      {
+        "type": "show",
+        "char": "js",
+        "slot": "right",
+        "expression": "surpreso",
+        "anim": "fade"
       },
       {
         "type": "say",
@@ -245,9 +253,28 @@
     ],
 
     "cap2_encerramento": [
+      { "type": "hide", "all": true, "anim": "fade" },
+      { "type": "overlay", "action": "clear" },
+      {
+        "type": "if",
+        "var": "cap2Parceiro",
+        "op": "===",
+        "value": "js",
+        "then": [{ "type": "cutscene", "id": "compilacao_conjunta_js" }],
+        "else": [
+          {
+            "type": "if",
+            "var": "cap2Parceiro",
+            "op": "===",
+            "value": "html",
+            "then": [{ "type": "cutscene", "id": "compilacao_conjunta_html" }],
+            "else": [{ "type": "cutscene", "id": "compilacao_conjunta_ambos" }]
+          }
+        ]
+      },
       {
         "type": "say",
-        "text": "Sob o piscar carmesim dos alarmes do loft, Jared Scott, Heather Marshall e Criss preparavam sua primeira compilação conjunta em tempo real."
+        "text": "Sob o brilho estabilizado dos monitores do loft, Jared Scott, Heather Marshall e Criss concluíam sua primeira compilação conjunta em tempo real."
       },
       {
         "type": "say",

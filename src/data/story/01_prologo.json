@@ -223,10 +223,13 @@
     ],
 
     "prologo_encerramento": [
+      { "type": "hide", "all": true, "anim": "fade" },
+      { "type": "overlay", "action": "clear" },
       {
         "type": "say",
         "text": "Lá fora, o trem expresso de Deploy apitava ao longe entre os campos verdes de Localhost. Uma nova jornada estava prestes a ser renderizada."
       },
+      { "type": "cutscene", "id": "trem_deploy" },
       { "type": "jump", "target": "cap1_chegada" }
     ]
   }

@@ -3,6 +3,7 @@ interface PauseModalProps {
   onOpenSave: () => void;
   onOpenLoad: () => void;
   onOpenBacklog: () => void;
+  onOpenGallery: () => void;
   onOpenSettings: () => void;
   onRestartStory: () => void;
   onReturnToTitle: () => void;
@@ -13,6 +14,7 @@ export default function PauseModal({
   onOpenSave,
   onOpenLoad,
   onOpenBacklog,
+  onOpenGallery,
   onOpenSettings,
   onRestartStory,
   onReturnToTitle
@@ -55,6 +57,11 @@ export default function PauseModal({
           <button type="button" className="menu-primary-btn" onClick={onOpenBacklog}>
             <span>Histórico</span>
             <span className="menu-btn-hint">☰</span>
+          </button>
+
+          <button type="button" className="menu-primary-btn" onClick={onOpenGallery}>
+            <span>Galeria de CGs</span>
+            <span className="menu-btn-hint">🖼</span>
           </button>
 
           <button type="button" className="menu-primary-btn" onClick={onOpenSettings}>

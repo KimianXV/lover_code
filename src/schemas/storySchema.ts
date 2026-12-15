@@ -80,6 +80,18 @@ export const KenBurnsSchema = z.enum([
 ]);
 export type KenBurnsEffect = z.infer<typeof KenBurnsSchema>;
 
+export const CSS_SCENE_PRESETS_LIST = [
+  "deploy_train_rural",
+  "deploy_train_city",
+  "blanket_important",
+  "compile_terminal",
+  "compile_trio_html",
+  "compile_trio_js",
+  "compile_trio_all"
+] as const;
+export const CssScenePresetSchema = z.enum(CSS_SCENE_PRESETS_LIST);
+export type CssScenePreset = z.infer<typeof CssScenePresetSchema>;
+
 export const ExpressionDetailSchema = z.object({
   label: z.string().min(1),
   face: z.string().min(1),
@@ -129,27 +141,56 @@ export const AudioCatalogSchema = z.object({
 export type AudioCatalog = z.infer<typeof AudioCatalogSchema>;
 
 // Catálogo de Cutscenes e CGs (Etapas 10.1 / 10.3)
-export const CgEntrySchema = z.object({
-  id: z.string().min(1),
-  title: z.string().min(1),
-  description: z.string().optional(),
-  src: z.string().min(1)
-});
+export const CgEntrySchema = z
+  .object({
+    id: z.string().min(1),
+    title: z.string().min(1),
+    chapter: z.string().optional(),
+    description: z.string().optional(),
+    src: z.string().min(1).optional(),
+    cssScene: CssScenePresetSchema.optional()
+  })
+  .superRefine((cg, ctx) => {
+    if (!cg.src && !cg.cssScene) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `CG "${cg.id}" exige 'src' (imagem) ou 'cssScene' (placeholder CSS).`
+      });
+    }
+  });
 export type CgEntry = z.infer<typeof CgEntrySchema>;
 
-export const CutsceneStepSchema = z.object({
-  image: z.string().min(1),
-  caption: z.string().optional(),
-  speaker: z.string().optional(),
-  duration: z.number().int().min(300).max(20000).optional(),
-  kenBurns: KenBurnsSchema.optional(),
-  fx: FxEffectSchema.optional(),
-  fxIntensity: FxIntensitySchema.optional(),
-  filter: FilterPresetSchema.optional(),
-  overlay: OverlayIdSchema.optional(),
-  bgm: z.string().min(1).optional(),
-  sfx: z.string().min(1).optional()
+export const CutsceneCameraSchema = z.object({
+  zoom: z.number().min(0.8).max(2.2).optional(),
+  focus: SlotSchema.optional()
 });
+export type CutsceneCamera = z.infer<typeof CutsceneCameraSchema>;
+
+export const CutsceneStepSchema = z
+  .object({
+    image: z.string().min(1).optional(),
+    cssScene: CssScenePresetSchema.optional(),
+    caption: z.string().optional(),
+    speaker: z.string().optional(),
+    duration: z.number().int().min(300).max(20000).optional(),
+    wait: z.number().int().min(0).max(10000).optional(),
+    kenBurns: KenBurnsSchema.optional(),
+    camera: CutsceneCameraSchema.optional(),
+    fx: FxEffectSchema.optional(),
+    fxIntensity: FxIntensitySchema.optional(),
+    filter: FilterPresetSchema.optional(),
+    overlay: OverlayIdSchema.optional(),
+    bgm: z.string().min(1).optional(),
+    sfx: z.string().min(1).optional()
+  })
+  .superRefine((step, ctx) => {
+    if (!step.image && !step.cssScene) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Passo de cutscene exige 'image' ou 'cssScene'."
+      });
+    }
+  });
 export type CutsceneStep = z.infer<typeof CutsceneStepSchema>;
 
 export const CutsceneDefinitionSchema = z.object({

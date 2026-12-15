@@ -9,13 +9,14 @@ import CreditsModal from "@/components/CreditsModal";
 import CutscenePlayer from "@/components/CutscenePlayer";
 import DialogueBox, { type DialogueBoxHandle } from "@/components/DialogueBox";
 import EffectsLayer from "@/components/EffectsLayer";
+import GalleryModal from "@/components/GalleryModal";
 import HudLayer from "@/components/HudLayer";
 import PauseModal from "@/components/PauseModal";
 import SaveLoadModal from "@/components/SaveLoadModal";
 import SettingsModal from "@/components/SettingsModal";
 import TitleCardOverlay from "@/components/TitleCardOverlay";
 import TitleScreen from "@/components/TitleScreen";
-import { AUDIO_DATA, STORY_DATA } from "@/data";
+import { AUDIO_DATA, CUTSCENES_DATA, STORY_DATA } from "@/data";
 import { AudioManager, resolveActiveBgmTrack } from "@/engine/audioManager";
 import type { ActiveChoiceOption, FxTriggerEvent } from "@/engine/interpreter";
 import {
@@ -24,6 +25,7 @@ import {
   getMostRecentSave,
   loadAllSaves,
   loadReadLines,
+  loadUnlockedCgs,
   saveReadLines,
   saveToSlot,
   unlockCgIds,
@@ -40,7 +42,15 @@ import {
 import { useStoryEngine } from "@/engine/useStoryEngine";
 
 type ScreenMode = "title" | "playing";
-type ActiveModal = "pause" | "settings" | "credits" | "save" | "load" | "backlog" | null;
+type ActiveModal =
+  | "pause"
+  | "settings"
+  | "credits"
+  | "save"
+  | "load"
+  | "backlog"
+  | "gallery"
+  | null;
 type ModalOrigin = "title" | "playing" | "pause";
 
 export default function App() {
@@ -93,6 +103,7 @@ export default function App() {
   const [isMuted, setIsMuted] = useState(false);
   const [savesMap, setSavesMap] = useState<SaveSlotsMap>(() => loadAllSaves());
   const [readLines, setReadLines] = useState<Set<string>>(() => loadReadLines());
+  const [unlockedCgs, setUnlockedCgs] = useState<Set<string>>(() => loadUnlockedCgs());
 
   const [autoMode, setAutoMode] = useState(false);
   const [skipMode, setSkipMode] = useState(false);
@@ -199,7 +210,7 @@ export default function App() {
   // Desbloqueia CG permanentemente quando exibida em cena
   useEffect(() => {
     if (screen === "playing" && activeCg?.id && !activeCg.id.startsWith("/")) {
-      unlockCgIds(activeCg.id);
+      setUnlockedCgs(unlockCgIds(activeCg.id));
     }
   }, [screen, activeCg]);
 
@@ -232,7 +243,7 @@ export default function App() {
   }, []);
 
   const handleUnlockCg = useCallback((ids: string | string[]) => {
-    unlockCgIds(ids);
+    setUnlockedCgs(unlockCgIds(ids));
   }, []);
 
   const showNotice = useCallback((msg: string) => {
@@ -604,11 +615,14 @@ export default function App() {
         {screen === "title" ? (
           <TitleScreen
             hasSavedGame={hasSavedGame}
+            unlockedCgCount={unlockedCgs.size}
+            totalCgCount={Object.keys(CUTSCENES_DATA.cgs).length}
             isMuted={isMuted}
             onToggleMute={handleToggleMute}
             onNewGame={handleNewGame}
             onContinue={handleContinueLatest}
             onOpenLoad={() => openModalFrom("load", "title")}
+            onOpenGallery={() => openModalFrom("gallery", "title")}
             onOpenSettings={() => openModalFrom("settings", "title")}
             onOpenCredits={() => {
               playUiClick();
@@ -744,6 +758,7 @@ export default function App() {
             onOpenSave={() => openModalFrom("save", "pause")}
             onOpenLoad={() => openModalFrom("load", "pause")}
             onOpenBacklog={() => openModalFrom("backlog", "pause")}
+            onOpenGallery={() => openModalFrom("gallery", "pause")}
             onOpenSettings={() => openModalFrom("settings", "pause")}
             onRestartStory={() => {
               playUiClick();
@@ -780,6 +795,10 @@ export default function App() {
 
         {activeModal === "backlog" && (
           <BacklogModal history={history} onClose={closeSubModal} />
+        )}
+
+        {activeModal === "gallery" && (
+          <GalleryModal unlockedCgs={unlockedCgs} onClose={closeSubModal} />
         )}
 
         {activeModal === "settings" && (

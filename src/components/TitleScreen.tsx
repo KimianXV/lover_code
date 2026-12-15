@@ -1,21 +1,27 @@
 interface TitleScreenProps {
   hasSavedGame: boolean;
+  unlockedCgCount: number;
+  totalCgCount: number;
   isMuted: boolean;
   onToggleMute: () => void;
   onNewGame: () => void;
   onContinue: () => void;
   onOpenLoad: () => void;
+  onOpenGallery: () => void;
   onOpenSettings: () => void;
   onOpenCredits: () => void;
 }
 
 export default function TitleScreen({
   hasSavedGame,
+  unlockedCgCount,
+  totalCgCount,
   isMuted,
   onToggleMute,
   onNewGame,
   onContinue,
   onOpenLoad,
+  onOpenGallery,
   onOpenSettings,
   onOpenCredits
 }: TitleScreenProps) {
@@ -77,6 +83,18 @@ export default function TitleScreen({
           >
             <span>Carregar Jogo</span>
             <span className="menu-btn-hint">📂</span>
+          </button>
+
+          <button
+            type="button"
+            className="menu-primary-btn"
+            onClick={onOpenGallery}
+            title="Ver ilustrações e momentos desbloqueados"
+          >
+            <span>Galeria de CGs</span>
+            <span className="menu-btn-hint">
+              {unlockedCgCount}/{totalCgCount}
+            </span>
           </button>
 
           <button type="button" className="menu-primary-btn" onClick={onOpenSettings}>

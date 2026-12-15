@@ -3,32 +3,58 @@
     "sonho_cascata": {
       "id": "sonho_cascata",
       "title": "O Sonho em Cascata",
+      "chapter": "Prólogo",
       "description": "Formas geométricas e código flutuando no vazio etéreo do sonho de Criss.",
       "src": "/assets/cutscenes/dream_vortex.jpg"
     },
     "despertar_visao": {
       "id": "despertar_visao",
       "title": "Entre Pálpebras e Luz",
+      "chapter": "Prólogo",
       "description": "Criss despertando devagar no quarto aconchegante de Localhost.",
       "src": "/assets/cutscenes/waking_eyes_1.jpg"
     },
     "despertar_heather": {
       "id": "despertar_heather",
       "title": "Bom Dia em Localhost",
+      "chapter": "Prólogo",
       "description": "A primeira visão de Criss ao abrir os olhos: Heather Marshall inclinado sobre ela.",
       "src": "/assets/cutscenes/waking_eyes_2_html.jpg"
+    },
+    "expresso_deploy": {
+      "id": "expresso_deploy",
+      "title": "Expresso de Deploy",
+      "chapter": "Transição • Prólogo → Cap. 1",
+      "description": "O trem deixando os campos ensolarados de Localhost rumo aos arranha-céus de Webópolis.",
+      "cssScene": "deploy_train_city"
     },
     "chegada_webopolis": {
       "id": "chegada_webopolis",
       "title": "Deploy na Cidade Grande",
+      "chapter": "Capítulo 1",
       "description": "Heather Marshall e Criss caminhando lado a lado diante das avenidas de Webópolis.",
       "src": "/assets/cutscenes/city_arrival_pair.jpg"
     },
     "esbarrao_jared": {
       "id": "esbarrao_jared",
       "title": "Exceção Não Tratada",
+      "chapter": "Capítulo 1",
       "description": "O instante exato em que Criss tropeça na calçada e esbarra em Jared Scott.",
       "src": "/assets/cutscenes/bump_into_js.jpg"
+    },
+    "manta_important": {
+      "id": "manta_important",
+      "title": "Regra !important",
+      "chapter": "Capítulo 2",
+      "description": "A manta colorida de Criss quebrando o minimalismo escuro do sofá de Jared Scott.",
+      "cssScene": "blanket_important"
+    },
+    "compilacao_equipe": {
+      "id": "compilacao_equipe",
+      "title": "Primeira Compilação Conjunta",
+      "chapter": "Capítulo 2",
+      "description": "Estrutura, estilo e código unindo forças para estabilizar o Setor Leste de Webópolis.",
+      "cssScene": "compile_trio_all"
     }
   },
   "cutscenes": {
@@ -46,88 +72,104 @@
           "filter": "dream",
           "overlay": "geoShapes",
           "bgm": "dream"
+        }
+      ]
+    },
+    "trem_deploy": {
+      "id": "trem_deploy",
+      "title": "Viagem — Expresso de Deploy",
+      "skippable": true,
+      "unlockCg": "expresso_deploy",
+      "steps": [
+        {
+          "cssScene": "deploy_train_rural",
+          "caption": "O Expresso de Deploy partiu deslizando pelos campos dourados de Localhost...",
+          "duration": 3300,
+          "kenBurns": "panRight",
+          "overlay": "goldenDust",
+          "bgm": "html_css"
         },
         {
-          "image": "/assets/cutscenes/dream_vortex.jpg",
-          "caption": "Apenas um turbilhão de código, formas flutuantes e possibilidades esperando ganhar estilo.",
-          "duration": 3800,
-          "kenBurns": "panRight",
+          "cssScene": "deploy_train_city",
+          "caption": "...até que os horizontes verdes deram lugar às torres luminosas de Webópolis!",
+          "duration": 3500,
+          "wait": 250,
+          "kenBurns": "zoomIn",
+          "camera": { "zoom": 1.06, "focus": "center" },
+          "overlay": "neonFlicker",
+          "bgm": "city"
+        }
+      ]
+    },
+    "compilacao_conjunta_js": {
+      "id": "compilacao_conjunta_js",
+      "title": "Compilação em Tempo Real — Sintonia com Jared",
+      "skippable": true,
+      "unlockCg": "compilacao_equipe",
+      "steps": [
+        {
+          "cssScene": "compile_terminal",
+          "caption": "Nos monitores de Jared Scott, as rotas críticas ganhavam destaque visual instantâneo...",
+          "duration": 3200,
+          "kenBurns": "zoomIn",
+          "overlay": "scanlines",
+          "sfx": "keyTyping"
+        },
+        {
+          "cssScene": "compile_trio_js",
+          "caption": "Código assíncrono e estilo em cascata estabilizaram o Setor Leste no último segundo!",
+          "duration": 3600,
+          "fx": "flash",
+          "kenBurns": "zoomOut",
           "overlay": "sparkles"
         }
       ]
     },
-    "despertar_olhos": {
-      "id": "despertar_olhos",
-      "title": "Despertar em Localhost",
+    "compilacao_conjunta_html": {
+      "id": "compilacao_conjunta_html",
+      "title": "Compilação em Tempo Real — Sintonia com Heather",
       "skippable": true,
-      "unlockCg": ["despertar_visao", "despertar_heather"],
+      "unlockCg": "compilacao_equipe",
       "steps": [
         {
-          "image": "/assets/cutscenes/waking_eyes_1.jpg",
-          "caption": "Criss abriu os olhos devagar, ainda zonza entre lençóis que cheiravam a lavanda...",
-          "duration": 3400,
-          "kenBurns": "zoomOut",
-          "fx": "blink",
-          "filter": "blur",
-          "bgm": "html_css",
-          "sfx": "morningBirds"
+          "cssScene": "compile_terminal",
+          "caption": "Com Heather Marshall firmando a base estrutural e Criss travando o grid...",
+          "duration": 3200,
+          "kenBurns": "zoomIn",
+          "overlay": "scanlines",
+          "sfx": "keyTyping"
         },
         {
-          "image": "/assets/cutscenes/waking_eyes_2_html.jpg",
-          "caption": "E a primeira imagem a entrar em foco na luz da manhã foi Heather Marshall olhando para ela.",
-          "duration": 4000,
-          "kenBurns": "zoomIn",
-          "filter": "warm",
+          "cssScene": "compile_trio_html",
+          "caption": "Nenhuma coluna cedeu: a fundação de Localhost segurou o servidor inteiro de pé!",
+          "duration": 3600,
+          "fx": "flash",
+          "kenBurns": "zoomOut",
           "overlay": "goldenDust"
         }
       ]
     },
-    "chegada_cidade": {
-      "id": "chegada_cidade",
-      "title": "Chegada em Webópolis",
+    "compilacao_conjunta_ambos": {
+      "id": "compilacao_conjunta_ambos",
+      "title": "Compilação em Tempo Real — Tríade Web",
       "skippable": true,
-      "unlockCg": "chegada_webopolis",
+      "unlockCg": "compilacao_equipe",
       "steps": [
         {
-          "image": "/assets/cutscenes/city_arrival_pair.jpg",
-          "caption": "Saindo da pacata Localhost, Heather Marshall e Criss pisaram juntos no servidor principal.",
-          "duration": 3600,
-          "kenBurns": "panUp",
-          "bgm": "city"
+          "cssScene": "compile_terminal",
+          "caption": "Marcação, folha de estilos e eventos assíncronos convergiram no mesmo terminal...",
+          "duration": 3200,
+          "kenBurns": "zoomIn",
+          "overlay": "scanlines",
+          "sfx": "keyTyping"
         },
         {
-          "image": "/assets/cutscenes/city_arrival_pair.jpg",
-          "caption": "Diante deles, as avenidas de múltiplas colunas de Webópolis pulsavam a mil por segundo.",
-          "duration": 3800,
-          "kenBurns": "zoomIn",
-          "overlay": "neonFlicker"
-        }
-      ]
-    },
-    "encontro_javascript": {
-      "id": "encontro_javascript",
-      "title": "Encontro com Jared Scott",
-      "skippable": true,
-      "unlockCg": "esbarrao_jared",
-      "steps": [
-        {
-          "image": "/assets/cutscenes/bump_into_js.jpg",
-          "caption": "Empurrada pelo fluxo da calçada, Criss tropeçou e esbarrou direto em um rapaz de moletom preto—",
-          "duration": 3300,
-          "kenBurns": "zoomIn",
-          "fx": "shake",
-          "fxIntensity": "strong",
-          "sfx": "cupDrop"
-        },
-        {
-          "image": "/assets/cutscenes/bump_into_js.jpg",
-          "caption": "O café expresso espirrou. Por um milissegundo, o tempo inteiro na praça pareceu congelar.",
-          "duration": 3800,
-          "kenBurns": "none",
+          "cssScene": "compile_trio_all",
+          "caption": "Heather, Criss e Jared compilaram juntos pela primeira vez — salvando o Setor Leste!",
+          "duration": 3700,
           "fx": "flash",
-          "filter": "freeze",
-          "bgm": "js_encounter",
-          "sfx": "systemAlert"
+          "kenBurns": "zoomOut",
+          "overlay": "sparkles"
         }
       ]
     }

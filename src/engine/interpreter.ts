@@ -5,6 +5,7 @@ import type {
   CharacterDefinition,
   ChoiceOption,
   CompareOp,
+  CssScenePreset,
   CutscenesCatalog,
   FilterPreset,
   FxEffectType,
@@ -102,7 +103,8 @@ export interface ActiveTitleCardState {
 
 export interface ActiveCgState {
   id: string;
-  src: string;
+  src?: string;
+  cssScene?: CssScenePreset;
   title: string;
   caption?: string;
 }
@@ -647,11 +649,12 @@ export function runUntilInteractive(
           state.activeCg = null;
         } else {
           const cgEntry = cutscenesCatalog?.cgs[cmd.id];
-          const src = cgEntry ? cgEntry.src : cmd.id;
+          const src = cgEntry?.src ?? (cmd.id.startsWith("/") ? cmd.id : undefined);
           const title = cgEntry ? cgEntry.title : cmd.id;
           state.activeCg = {
             id: cmd.id,
             src,
+            cssScene: cgEntry?.cssScene,
             title,
             caption: cmd.caption ? interpolateText(state.vars, cmd.caption) : undefined
           };

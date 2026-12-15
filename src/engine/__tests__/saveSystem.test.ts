@@ -12,8 +12,10 @@ import {
   loadAllSaves,
   loadFromSlot,
   loadReadLines,
+  loadUnlockedCgs,
   saveReadLines,
-  saveToSlot
+  saveToSlot,
+  unlockCgIds
 } from "@/engine/saveSystem";
 import type { StoryData } from "@/schemas/storySchema";
 
@@ -103,5 +105,19 @@ describe("Sistema de Save/Load, Backlog e Linhas Lidas (Etapa 8)", () => {
     const restored = loadReadLines(storage);
     expect(restored.has("scene:cap1#3")).toBe(true);
     expect(restored.has("scene:cap1#99")).toBe(false);
+  });
+
+  it("persiste CGs desbloqueadas na Galeria independentemente dos slots de save", () => {
+    const storage = createMemoryStorage();
+    expect(loadUnlockedCgs(storage).size).toBe(0);
+
+    unlockCgIds("sonho_cascata", storage);
+    unlockCgIds(["expresso_deploy", "compilacao_equipe"], storage);
+    deleteSaveSlot(1, storage);
+
+    const unlocked = loadUnlockedCgs(storage);
+    expect(unlocked.has("sonho_cascata")).toBe(true);
+    expect(unlocked.has("expresso_deploy")).toBe(true);
+    expect(unlocked.has("compilacao_equipe")).toBe(true);
   });
 });
